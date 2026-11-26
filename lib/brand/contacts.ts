@@ -4,7 +4,7 @@
  */
 
 export const CONTACT = {
-  email: "benjamin@bolg.cl",
+  email: "contacto@bolg.cl",
   /** WhatsApp en formato E.164 (sin "+" porque wa.me lo necesita así). */
   whatsappE164: "56982392152",
   /** Display amigable para mostrar al usuario. */

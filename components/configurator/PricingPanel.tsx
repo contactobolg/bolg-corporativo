@@ -183,26 +183,13 @@ export function PricingPanel({
         </div>
       )}
 
-      {/* Desglose de precios: desktop */}
-      <div className="mt-6 hidden space-y-6 border-t border-bolg-border pt-5 lg:block">
-        <DetailTable
-          title="Precio por unidad"
-          details={unitDetails}
-        />
-
-        <DetailTable
-          title={`Resumen de compra · ${quantity} unidades`}
-          details={purchaseDetails}
-        />
-      </div>
-
-      {/* Desglose desplegable: mobile y tablet */}
-      <div className="mt-5 border-t border-bolg-border lg:hidden">
+      {/* Desglose desplegable: desktop, tablet y mobile */}
+      <div className="mt-5 border-t border-bolg-border">
         <button
           type="button"
           aria-expanded={detailsOpen}
-          aria-controls="mobile-price-details"
-          onClick={() => setDetailsOpen(!detailsOpen)}
+          aria-controls="price-details"
+          onClick={() => setDetailsOpen((open) => !open)}
           className="flex w-full items-center justify-between gap-3 py-4 text-left font-bolg-body text-sm text-bolg-text"
         >
           <span>
@@ -231,10 +218,20 @@ export function PricingPanel({
         </button>
 
         <div
-          id="mobile-price-details"
+          id="price-details"
           hidden={!detailsOpen}
         >
-          <div className="space-y-6 pb-5">
+          <div className="hidden space-y-6 pb-5 lg:block">
+            <DetailTable
+              title="Precio por unidad"
+              details={unitDetails}
+            />
+            <DetailTable
+              title={`Resumen de compra · ${quantity} unidades`}
+              details={purchaseDetails}
+            />
+          </div>
+          <div className="space-y-6 pb-5 lg:hidden">
             <MobileDetails
               title="Precio por unidad"
               details={unitDetails}
@@ -249,7 +246,7 @@ export function PricingPanel({
       </div>
 
       {/* Resumen final siempre visible */}
-      <div className="space-y-2 border-t border-bolg-border pt-5 font-bolg-body text-sm normal-case tracking-normal lg:mt-6">
+      <div className="space-y-2 border-t border-bolg-border pt-5 font-bolg-body text-sm normal-case tracking-normal">
         <Row
           label="Subtotal neto"
           value={formatCLP(pricing.subtotalNet)}

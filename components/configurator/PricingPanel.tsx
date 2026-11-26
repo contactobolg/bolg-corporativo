@@ -122,12 +122,14 @@ export function PricingPanel({
   const ivaDifference = pricing.iva - calculatedIva;
 
   if (ivaDifference !== 0 && purchaseDetails.length > 0) {
-    const last =
-      purchaseDetails[purchaseDetails.length - 1];
+  const last =
+    purchaseDetails[purchaseDetails.length - 1];
 
+  if (last) {
     last.iva += ivaDifference;
     last.gross = last.net + last.iva;
   }
+}
 
   purchaseDetails.push({
     label: "Total compra",

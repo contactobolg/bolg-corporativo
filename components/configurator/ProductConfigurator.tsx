@@ -75,11 +75,12 @@ export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
         quantity,
         technique: activeTechnique,
         printPositions: 1,
+        variant: selectedVariant,
       });
     } catch {
       return null;
     }
-  }, [product, quantity, activeTechnique]);
+  }, [product, quantity, activeTechnique, selectedVariant]);
 
   const stockAnalysis = useMemo(() => {
     if (!activeTechnique) return null;

@@ -1,3 +1,4 @@
+
 /**
  * Queries GraphQL de la Storefront API.
  *
@@ -14,6 +15,7 @@ const CORPORATE_METAFIELDS_FRAGMENT = /* GraphQL */ `
     volumePricing: metafield(namespace: "corporate", key: "volume_pricing") { value }
     printAreas: metafield(namespace: "corporate", key: "print_areas") { value }
     printTechniques: metafield(namespace: "corporate", key: "print_techniques") { value }
+    personalizationImagePosition: metafield(namespace: "custom", key: "personalizacion_imagen_pos") { value }
   }
 `;
 
@@ -33,7 +35,7 @@ const PRODUCT_FIELDS_FRAGMENT = /* GraphQL */ `
       width
       height
     }
-    images(first: 8) {
+    images(first: 50) {
       edges {
         node {
           url

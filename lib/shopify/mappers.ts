@@ -1,3 +1,4 @@
+
 import type {
   CorporateProduct,
   PrintArea,
@@ -73,6 +74,7 @@ export type RawShopifyProduct = {
   volumePricing: RawMetafield;
   printAreas: RawMetafield;
   printTechniques: RawMetafield;
+  personalizationImagePosition?: RawMetafield;
 };
 
 class MissingMetafieldError extends Error {
@@ -147,6 +149,24 @@ export function mapShopifyProductToCorporate(
     ),
   ];
 
+  // Conserva el orden original de las imágenes de Shopify.
+  const images = raw.images.edges.map(
+    (e) => e.node satisfies ShopifyImage,
+  );
+
+  // Posición de la fotografía utilizada para el grabado.
+  // Shopify utiliza posiciones desde 1.
+  const rawImagePosition = Number(
+    raw.personalizationImagePosition?.value ?? 0,
+  );
+
+  const personalizationImagePosition =
+    Number.isInteger(rawImagePosition) &&
+    rawImagePosition >= 1 &&
+    rawImagePosition <= images.length
+      ? rawImagePosition
+      : undefined;
+
   return {
     id: raw.id,
     handle: raw.handle,
@@ -161,9 +181,10 @@ export function mapShopifyProductToCorporate(
       width: 1200,
       height: 1200,
     },
-    images: raw.images.edges.map(
-      (e) => e.node satisfies ShopifyImage,
-    ),
+    images,
+    ...(personalizationImagePosition !== undefined
+      ? { personalizationImagePosition }
+      : {}),
     variants: raw.variants.edges.map(
       (e) => mapVariant(e.node),
     ),

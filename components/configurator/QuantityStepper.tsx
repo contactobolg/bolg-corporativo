@@ -8,21 +8,31 @@ type Props = {
   value: number;
   minQty: number;
   onChange: (q: number) => void;
-  /**
-   * Próximo break sugerido por el engine. `savingsGross` es el ahorro con IVA
-   * (lo mostramos para consistencia con el "Total bruto" del cotizador).
-   */
-  nextBreak: { minQty: number; savingsGross: number } | null;
+  nextBreak: {
+    minQty: number;
+    savings: number;
+    savingsGross: number;
+  } | null;
 };
 
-export function QuantityStepper({ value, minQty, onChange, nextBreak }: Props) {
+export function QuantityStepper({
+  value,
+  minQty,
+  onChange,
+  nextBreak,
+}: Props) {
   const id = useId();
   const isBelowMin = value < minQty;
 
-  // Click suelto = ±1 unidad. Para saltos grandes el usuario tipea en el input,
-  // o usa el botón del "próximo break" abajo que salta al siguiente tramo.
   const dec = () => onChange(Math.max(1, value - 1));
   const inc = () => onChange(value + 1);
+
+  const savingsTotalNet = nextBreak?.savings ?? 0;
+
+  const savingsUnitNet =
+    nextBreak && nextBreak.minQty > 0
+      ? savingsTotalNet / nextBreak.minQty
+      : 0;
 
   return (
     <div>
@@ -33,6 +43,7 @@ export function QuantityStepper({ value, minQty, onChange, nextBreak }: Props) {
         >
           Cantidad
         </label>
+
         <span className="text-[10px] uppercase tracking-[0.18em] text-bolg-text/50">
           Mínimo {minQty} u
         </span>
@@ -47,6 +58,7 @@ export function QuantityStepper({ value, minQty, onChange, nextBreak }: Props) {
         >
           −
         </button>
+
         <input
           id={id}
           type="number"
@@ -58,10 +70,13 @@ export function QuantityStepper({ value, minQty, onChange, nextBreak }: Props) {
             onChange(Number.isFinite(n) && n > 0 ? n : 1);
           }}
           className={cn(
-            "h-12 flex-1 rounded-bolg-input border bg-bolg-bg px-4 text-center font-bolg-heading text-2xl font-light tracking-tight outline-none focus:border-bolg-text",
-            isBelowMin ? "border-bolg-error text-bolg-error" : "border-bolg-border text-bolg-text",
+            "h-12 min-w-0 flex-1 rounded-bolg-input border bg-bolg-bg px-4 text-center font-bolg-heading text-2xl font-light tracking-tight outline-none focus:border-bolg-text",
+            isBelowMin
+              ? "border-bolg-error text-bolg-error"
+              : "border-bolg-border text-bolg-text",
           )}
         />
+
         <button
           type="button"
           onClick={inc}
@@ -74,21 +89,43 @@ export function QuantityStepper({ value, minQty, onChange, nextBreak }: Props) {
 
       {isBelowMin && (
         <p className="mt-2 text-xs text-bolg-error">
-          Bajo el mínimo de cotización ({minQty} unidades). Sube para tarifa corporativa.
+          Bajo el mínimo de cotización ({minQty} unidades).
+          Sube para tarifa corporativa.
         </p>
       )}
 
-      {nextBreak && nextBreak.savingsGross > 0 && (
+      {nextBreak && savingsTotalNet > 0 && (
         <button
           type="button"
           onClick={() => onChange(nextBreak.minQty)}
-          className="mt-3 flex w-full items-center justify-between gap-3 rounded-bolg-button border border-bolg-text bg-bolg-image-bg-light px-4 py-3 text-left transition hover:bg-bolg-text hover:text-bolg-button-text"
+          className="mt-3 flex w-full flex-col gap-3 rounded-bolg-button border border-bolg-text/40 bg-bolg-image-bg-light px-4 py-4 text-left text-bolg-text transition hover:border-bolg-text hover:bg-bolg-text/5"
         >
-          <span className="text-xs uppercase tracking-[0.18em]">
-            Sube a {nextBreak.minQty} unidades
+          <span className="flex w-full items-center justify-between gap-3">
+            <span className="text-xs font-medium uppercase tracking-[0.18em]">
+              Sube a {nextBreak.minQty} unidades
+            </span>
+
+            <span aria-hidden="true" className="text-lg">
+              →
+            </span>
           </span>
-          <span className="font-bolg-body text-xs tracking-normal">
-            ahorras {formatCLP(nextBreak.savingsGross)}
+
+          <span className="flex w-full flex-col gap-2 border-t border-bolg-text/15 pt-3">
+            <span className="flex items-center justify-between gap-2 text-xs">
+              <span>Ahorro unitario</span>
+
+              <span className="shrink-0 font-semibold">
+                {formatCLP(savingsUnitNet)} + IVA
+              </span>
+            </span>
+
+            <span className="flex items-center justify-between gap-2 text-xs">
+              <span>Ahorro total por volumen</span>
+
+              <span className="shrink-0 font-semibold">
+                {formatCLP(savingsTotalNet)} + IVA
+              </span>
+            </span>
           </span>
         </button>
       )}

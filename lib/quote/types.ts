@@ -57,6 +57,8 @@ export type LinePricing = {
   savingsVsBaseline: number;
   /** Mismo ahorro pero con IVA 19% — lo que se muestra al usuario por default. */
   savingsVsBaselineGross: number;
+  /** Ahorro neto respecto al PVP regular de la variante seleccionada. */
+  savingsVsRegularNet?: number;
 };
 
 export type QuoteCustomer = {

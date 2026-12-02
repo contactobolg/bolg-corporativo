@@ -259,3 +259,157 @@ describe("calculateLinePricing", () => {
     });
   });
 });
+describe("Nuevos ahorros corporativos", () => {
+  const NEW_BREAKS: VolumeBreak[] = [
+    { minQty: 10, unitPriceNet: 37420 },
+    { minQty: 20, unitPriceNet: 33260 },
+    { minQty: 30, unitPriceNet: 29100 },
+    { minQty: 50, unitPriceNet: 24940 },
+  ];
+
+  const product: CorporateProduct = {
+    ...makeProduct(NEW_BREAKS),
+    minQty: 10,
+  };
+
+  const variant = {
+    id: "v1",
+    title: "Black",
+    sku: null,
+    selectedOptions: [],
+    priceRetail: {
+      amount: 39990,
+      currencyCode: "CLP" as const,
+    },
+    priceRegular: {
+      amount: 59990,
+      currencyCode: "CLP" as const,
+    },
+    image: null,
+    availableForSale: true,
+  };
+
+  it("calcula correctamente el ahorro al subir de 48 a 50 unidades", () => {
+    const r = calculateLinePricing({
+      product,
+      quantity: 48,
+      technique: TECH_DTF,
+      printPositions: 1,
+      variant,
+    });
+
+    expect(r.unitPriceNet).toBe(29100);
+    expect(r.nextBreak?.minQty).toBe(50);
+    expect(r.nextBreak?.unitPriceNet).toBe(24940);
+    expect(r.nextBreak?.savings).toBe(208000);
+
+    expect(
+      r.unitPriceNet - r.nextBreak!.unitPriceNet,
+    ).toBe(4160);
+  });
+
+  it("omite tramos con el mismo precio unitario", () => {
+    const equalPriceProduct = {
+      ...product,
+      volumePricing: [
+        { minQty: 10, unitPriceNet: 9990 },
+        { minQty: 20, unitPriceNet: 9990 },
+        { minQty: 30, unitPriceNet: 8990 },
+        { minQty: 50, unitPriceNet: 8490 },
+      ],
+    };
+
+    const r = calculateLinePricing({
+      product: equalPriceProduct,
+      quantity: 10,
+      technique: TECH_DTF,
+      printPositions: 1,
+    });
+
+    expect(r.nextBreak?.minQty).toBe(30);
+    expect(r.nextBreak?.savings).toBe(30000);
+  });
+
+  it("no sugiere subir si no existe un precio inferior", () => {
+    const equalPriceProduct = {
+      ...product,
+      volumePricing: [
+        { minQty: 10, unitPriceNet: 9990 },
+        { minQty: 20, unitPriceNet: 9990 },
+        { minQty: 30, unitPriceNet: 9990 },
+        { minQty: 50, unitPriceNet: 9990 },
+      ],
+    };
+
+    const r = calculateLinePricing({
+      product: equalPriceProduct,
+      quantity: 10,
+      technique: TECH_DTF,
+      printPositions: 1,
+    });
+
+    expect(r.nextBreak).toBeNull();
+  });
+
+  it("compara contra el PVP regular y no contra el precio oferta", () => {
+    const r = calculateLinePricing({
+      product,
+      quantity: 48,
+      technique: TECH_DTF,
+      printPositions: 1,
+      variant,
+    });
+
+    const expectedSavings = Math.round(
+      48 * (59990 / 1.19 - 29100),
+    );
+
+    expect(r.savingsVsRegularNet).toBe(expectedSavings);
+  });
+
+  it("no muestra ahorro negativo respecto al PVP regular", () => {
+    const r = calculateLinePricing({
+      product,
+      quantity: 10,
+      technique: TECH_DTF,
+      printPositions: 1,
+      variant: {
+        ...variant,
+        priceRegular: {
+          amount: 29990,
+          currencyCode: "CLP",
+        },
+      },
+    });
+
+    expect(r.savingsVsRegularNet).toBe(0);
+  });
+
+  it("el PVP regular no modifica el total de la cotizacion", () => {
+    const input = {
+      product,
+      quantity: 48,
+      technique: TECH_DTF,
+      printPositions: 1,
+    };
+
+    const withoutVariant = calculateLinePricing(input);
+
+    const withVariant = calculateLinePricing({
+      ...input,
+      variant,
+    });
+
+    expect(withVariant.subtotalNet).toBe(
+      withoutVariant.subtotalNet,
+    );
+
+    expect(withVariant.iva).toBe(
+      withoutVariant.iva,
+    );
+
+    expect(withVariant.totalGross).toBe(
+      withoutVariant.totalGross,
+    );
+  });
+});

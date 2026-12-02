@@ -45,6 +45,21 @@ const PRODUCT_FIELDS_FRAGMENT = /* GraphQL */ `
         }
       }
     }
+    media(first: 100) {
+      edges {
+        node {
+          mediaContentType
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+    }
     variants(first: 50) {
       edges {
         node {

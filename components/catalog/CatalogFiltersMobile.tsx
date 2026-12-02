@@ -30,10 +30,14 @@ function getActiveFilters(
 ): ActiveFilter[] {
   const filters: ActiveFilter[] = [];
 
-  if (active.inStock && STOCK_LABELS[active.inStock]) {
+  const stockLabel = active.inStock
+    ? STOCK_LABELS[active.inStock]
+    : undefined;
+
+  if (stockLabel) {
     filters.push({
       key: "inStock",
-      label: STOCK_LABELS[active.inStock],
+      label: stockLabel,
     });
   }
 

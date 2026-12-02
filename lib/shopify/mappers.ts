@@ -42,6 +42,17 @@ type RawImage = {
 
 type RawMetafield = { value: string } | null;
 
+/**
+ * Elementos multimedia de Shopify.
+ * Incluye fotografías, videos y otros formatos.
+ */
+type RawMediaEdge = {
+  node: {
+    mediaContentType: string;
+    image?: RawImage | null;
+  };
+};
+
 type RawVariantEdge = {
   node: {
     id: string;
@@ -66,6 +77,7 @@ export type RawShopifyProduct = {
   tags: string[];
   featuredImage: RawImage | null;
   images: { edges: { node: RawImage }[] };
+  media?: { edges: RawMediaEdge[] };
   variants: { edges: RawVariantEdge[] };
   eligible: RawMetafield;
   minQty: RawMetafield;
@@ -84,6 +96,65 @@ class MissingMetafieldError extends Error {
     );
     this.name = "MissingMetafieldError";
   }
+}
+
+/**
+ * Convierte la posición multimedia de Shopify
+ * en una posición dentro de la galería de fotografías.
+ *
+ * Shopify cuenta fotografías, videos y otros formatos.
+ * Corporativo muestra únicamente fotografías.
+ *
+ * Ambas posiciones comienzan desde 1.
+ */
+function resolvePersonalizationImagePosition(
+  raw: RawShopifyProduct,
+  images: ShopifyImage[],
+): number | undefined {
+  const position = Number(
+    raw.personalizationImagePosition?.value ?? 0,
+  );
+
+  if (!Number.isInteger(position) || position < 1) {
+    return undefined;
+  }
+
+  const mediaEdges = raw.media?.edges;
+
+  // Compatibilidad con respuestas antiguas sin media.
+  if (!mediaEdges) {
+    return position <= images.length
+      ? position
+      : undefined;
+  }
+
+  // Buscar el elemento multimedia exacto configurado en Shopify.
+  const targetMedia = mediaEdges[position - 1]?.node;
+
+  if (
+    !targetMedia ||
+    targetMedia.mediaContentType !== "IMAGE" ||
+    !targetMedia.image
+  ) {
+    return undefined;
+  }
+
+  // Identificar la fotografía por su URL.
+  const targetUrl = targetMedia.image.url;
+
+  const imageIndex = images.findIndex(
+    (image) => image.url === targetUrl,
+  );
+
+  if (imageIndex >= 0) {
+    return imageIndex + 1;
+  }
+
+  // Si la fotografía no estaba entre las primeras 50,
+  // incorporarla a la galería para permitir el preview.
+  images.push(targetMedia.image);
+
+  return images.length;
 }
 
 /**
@@ -149,23 +220,15 @@ export function mapShopifyProductToCorporate(
     ),
   ];
 
-  // Conserva el orden original de las imágenes de Shopify.
+  // Conserva el orden original de las fotografías.
   const images = raw.images.edges.map(
     (e) => e.node satisfies ShopifyImage,
   );
 
-  // Posición de la fotografía utilizada para el grabado.
-  // Shopify utiliza posiciones desde 1.
-  const rawImagePosition = Number(
-    raw.personalizationImagePosition?.value ?? 0,
-  );
-
+  // Convierte la posición multimedia de Shopify
+  // en la posición correcta dentro de las fotografías.
   const personalizationImagePosition =
-    Number.isInteger(rawImagePosition) &&
-    rawImagePosition >= 1 &&
-    rawImagePosition <= images.length
-      ? rawImagePosition
-      : undefined;
+    resolvePersonalizationImagePosition(raw, images);
 
   return {
     id: raw.id,

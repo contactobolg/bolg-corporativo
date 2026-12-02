@@ -122,9 +122,9 @@ export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
   }, [selectedArea, selectedVariant, product]);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+    <div className="grid w-full min-w-0 grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
       {/* Columna izquierda: preview Konva sticky */}
-      <div className="lg:sticky lg:top-24 lg:self-start">
+      <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
         <LivePreview
           ref={previewRef}
           productImage={previewImage}
@@ -136,7 +136,7 @@ export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
       </div>
 
       {/* Columna derecha: logo + selectores + pricing + stock */}
-      <div className="space-y-10">
+      <div className="min-w-0 space-y-10">
         {/* Paso 1: sube tu logo. Lo ponemos primero porque el preview live se
             activa apenas subes el archivo y motiva al cliente a explorar.
             Escondido cuando la técnica es "Sin personalización". */}

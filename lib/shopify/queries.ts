@@ -58,6 +58,10 @@ const PRODUCT_FIELDS_FRAGMENT = /* GraphQL */ `
             amount
             currencyCode
           }
+          compareAtPrice {
+            amount
+            currencyCode
+          }
           image {
             url
             altText

@@ -31,6 +31,41 @@ export function CatalogFilters({ products, active }: Props) {
   return (
     <aside className="space-y-10">
       <FilterGroup
+        label="Stock"
+        items={[
+          {
+            label: "Todos",
+            value: undefined,
+            active: ![
+              "available",
+              "insufficient",
+              "unavailable",
+              "ready",
+            ].includes(active.inStock ?? ""),
+          },
+          {
+            label: "Con stock",
+            value: "available",
+            active:
+              active.inStock === "available" ||
+              active.inStock === "ready",
+          },
+          {
+            label: "Stock insuficiente",
+            value: "insufficient",
+            active: active.inStock === "insufficient",
+          },
+          {
+            label: "Sin stock",
+            value: "unavailable",
+            active: active.inStock === "unavailable",
+          },
+        ]}
+        paramKey="inStock"
+        current={active}
+      />
+
+      <FilterGroup
         label="Categoría"
         items={[
           {
@@ -63,41 +98,6 @@ export function CatalogFilters({ products, active }: Props) {
           })),
         ]}
         paramKey="technique"
-        current={active}
-      />
-
-      <FilterGroup
-        label="Stock"
-        items={[
-          {
-            label: "Todos",
-            value: undefined,
-            active: ![
-              "available",
-              "insufficient",
-              "unavailable",
-              "ready",
-            ].includes(active.inStock ?? ""),
-          },
-          {
-            label: "Con stock",
-            value: "available",
-            active:
-              active.inStock === "available" ||
-              active.inStock === "ready",
-          },
-          {
-            label: "Stock insuficiente",
-            value: "insufficient",
-            active: active.inStock === "insufficient",
-          },
-          {
-            label: "Sin stock",
-            value: "unavailable",
-            active: active.inStock === "unavailable",
-          },
-        ]}
-        paramKey="inStock"
         current={active}
       />
 
@@ -191,19 +191,12 @@ function buildQuery(p: CatalogSearchParams): string {
   return sp.toString();
 }
 
-/**
- * Estados de disponibilidad corporativa.
- */
 export type CorporateStockStatus =
   | "available"
   | "insufficient"
   | "unavailable"
   | "unknown";
 
-/**
- * Determina la disponibilidad según el stock real
- * y el mínimo de compra corporativa del producto.
- */
 export function getCorporateStockStatus(
   product: CorporateProduct,
   stock: number | undefined,
@@ -228,9 +221,6 @@ export function getCorporateStockStatus(
   return "available";
 }
 
-/**
- * Prioridad de visualización en el catálogo.
- */
 const STOCK_PRIORITY: Record<CorporateStockStatus, number> = {
   available: 0,
   insufficient: 1,
@@ -251,12 +241,10 @@ export function applyFilters(
       stockByProductId[product.id],
     );
 
-  // Filtro por categoría.
   if (p.category) {
     out = out.filter((x) => x.category === p.category);
   }
 
-  // Filtro por técnica de personalización.
   if (p.technique) {
     out = out.filter((x) =>
       x.printTechniques.some(
@@ -265,7 +253,6 @@ export function applyFilters(
     );
   }
 
-  // Filtro por disponibilidad corporativa.
   if (
     p.inStock === "available" ||
     p.inStock === "ready"
@@ -283,7 +270,6 @@ export function applyFilters(
     );
   }
 
-  // Primero disponibilidad y después precio.
   out.sort((a, b) => {
     const stockPriority =
       STOCK_PRIORITY[getStatus(a)] -

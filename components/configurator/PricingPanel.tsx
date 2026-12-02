@@ -171,15 +171,15 @@ export function PricingPanel({
         )}
       </header>
 
-      {pricing.savingsVsBaselineGross > 0 && (
+      {(pricing.savingsVsRegularNet ?? 0) > 0 && (
         <div className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-bolg-button bg-bolg-text px-3 py-2 text-[10px] uppercase tracking-[0.15em] text-bolg-button-text">
           <span
             className="h-1.5 w-1.5 rounded-full bg-emerald-400"
             aria-hidden
           />
           Ahorras{" "}
-          {formatCLP(pricing.savingsVsBaselineGross)}
-          {" "}vs. precio base
+          {formatCLP(pricing.savingsVsRegularNet ?? 0)}
+          {" + IVA vs. precio regular"}
         </div>
       )}
 
@@ -271,31 +271,48 @@ export function PricingPanel({
 
       {/* Próximo descuento por volumen */}
       {pricing.nextBreak &&
-        pricing.nextBreak.savingsGross > 0 && (
+        pricing.nextBreak.savings > 0 &&
+        onJumpToQuantity && (
           <button
             type="button"
             onClick={() =>
-              onJumpToQuantity?.(
+              onJumpToQuantity(
                 pricing.nextBreak!.minQty,
               )
             }
-            className="mt-6 flex w-full flex-wrap items-center justify-between gap-3 rounded-bolg-button border border-bolg-text bg-white px-4 py-3 text-left transition hover:bg-bolg-text hover:text-bolg-button-text"
+            className="mt-6 flex w-full flex-col gap-3 rounded-bolg-button border border-bolg-text/40 bg-white px-4 py-4 text-left text-bolg-text transition hover:border-bolg-text hover:bg-bolg-text/5"
           >
-            <span className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.15em] opacity-60">
-                Mejora tu precio por volumen
+            <span className="flex w-full items-center justify-between gap-3">
+              <span className="text-xs font-medium uppercase tracking-[0.18em]">
+                Sube a {pricing.nextBreak.minQty} unidades
               </span>
 
-              <span className="font-bolg-body text-sm">
-                Sube a {pricing.nextBreak.minQty} unidades
+              <span aria-hidden="true" className="text-lg">
+                →
               </span>
             </span>
 
-            <span className="font-bolg-body text-sm tracking-normal">
-              Ahorras{" "}
-              {formatCLP(
-                pricing.nextBreak.savingsGross,
-              )}
+            <span className="flex w-full flex-col gap-2 border-t border-bolg-text/15 pt-3">
+              <span className="flex items-center justify-between gap-2 text-xs">
+                <span>Ahorro unitario</span>
+
+                <span className="shrink-0 font-semibold">
+                  {formatCLP(
+                    pricing.unitPriceNet -
+                      pricing.nextBreak.unitPriceNet,
+                  )} + IVA
+                </span>
+              </span>
+
+              <span className="flex items-center justify-between gap-2 text-xs">
+                <span>Ahorro total por volumen</span>
+
+                <span className="shrink-0 font-semibold">
+                  {formatCLP(
+                    pricing.nextBreak.savings,
+                  )} + IVA
+                </span>
+              </span>
             </span>
           </button>
         )}

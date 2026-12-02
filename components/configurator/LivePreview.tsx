@@ -30,6 +30,8 @@ type Props = {
   productImage: ShopifyImage;
   /** Todas las imágenes del producto. El cliente puede cambiar cuál ve via thumbnails. */
   allImages: ShopifyImage[];
+  /** Foto de grabado configurada en Shopify. */
+  personalizationImage?: ShopifyImage;
   /** Zona "principal" para referencia de cm reales. Puede ser null. */
   area: PrintArea | null;
   logoUrl: string | null;
@@ -71,7 +73,7 @@ function useHtmlImage(src: string | null): HTMLImageElement | null {
       el.onload = null;
     };
   }, [src]);
-  return img;
+  return src && img?.getAttribute("src") === src ? img : null;
 }
 
 function initialLogoBox(logoImg: HTMLImageElement): LogoBox {
@@ -90,17 +92,15 @@ function initialLogoBox(logoImg: HTMLImageElement): LogoBox {
 
 export const LivePreview = forwardRef<LivePreviewHandle, Props>(
   function LivePreview(
-    { productImage, allImages, area, logoUrl, hideLogoPrompt = false },
+    { productImage, allImages, personalizationImage, area, logoUrl, hideLogoPrompt = false },
     ref,
   ) {
   const logoImg = useHtmlImage(logoUrl);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState<number>(CANVAS_SIZE);
 
-  // Galería: dedupe por URL y cap a 6 thumbnails para no saturar.
-  // Algunos productos en Shopify tienen 8-10 imágenes (incluye lifestyle);
-  // el cliente solo necesita ver opciones de "cara" para personalizar.
-  const galleryImages = useMemo(() => {
+  const [showAllPhotos, setShowAllPhotos] = useState(false);
+  const allGalleryImages = useMemo(() => {
     const seen = new Set<string>();
     const out: ShopifyImage[] = [];
     for (const img of allImages) {
@@ -108,10 +108,22 @@ export const LivePreview = forwardRef<LivePreviewHandle, Props>(
         seen.add(img.url);
         out.push(img);
       }
-      if (out.length >= 6) break;
+    }
+    if (personalizationImage?.url && !seen.has(personalizationImage.url)) {
+      out.push(personalizationImage);
     }
     return out;
-  }, [allImages]);
+  }, [allImages, personalizationImage]);
+
+  const galleryImages = useMemo(() => {
+    if (showAllPhotos) return allGalleryImages;
+    const out = allGalleryImages.slice(0, 6);
+    if (personalizationImage?.url && !out.some((img) => img.url === personalizationImage.url)) {
+      if (out.length >= 6) out.pop();
+      out.push(personalizationImage);
+    }
+    return out;
+  }, [allGalleryImages, personalizationImage, showAllPhotos]);
 
   // Imagen actualmente seleccionada para mostrar en el canvas. Cambia cuando
   // el cliente clickea un thumbnail o cuando cambia la zona en el configurador.
@@ -119,8 +131,12 @@ export const LivePreview = forwardRef<LivePreviewHandle, Props>(
 
   // Si la zona seleccionada cambia (lo que actualiza productImage), syncar.
   useEffect(() => {
-    setActiveImageUrl(productImage.url);
-  }, [productImage.url]);
+    setActiveImageUrl(
+      logoUrl && personalizationImage?.url
+        ? personalizationImage.url
+        : productImage.url,
+    );
+  }, [productImage.url, personalizationImage?.url, logoUrl]);
 
   // Versión HTMLImageElement (CORS-aware) del producto. La usa el captureMockup
   // para dibujar en el canvas temporal — el <img> visible del DOM no nos sirve
@@ -233,7 +249,7 @@ export const LivePreview = forwardRef<LivePreviewHandle, Props>(
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={activeImageUrl}
-          alt={productImage.altText ?? "Producto"}
+          alt={allImages.find((img) => img.url === activeImageUrl)?.altText ?? productImage.altText ?? "Producto"}
           className="absolute inset-0 h-full w-full object-contain"
           draggable={false}
         />
@@ -320,7 +336,7 @@ export const LivePreview = forwardRef<LivePreviewHandle, Props>(
         el grabado va por una cara distinta de la imagen principal.
       */}
       {galleryImages.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className={cn("flex gap-2 pb-1", showAllPhotos ? "flex-wrap" : "overflow-x-auto")}>
           {galleryImages.map((img) => {
             const isActive = img.url === activeImageUrl;
             return (
@@ -339,6 +355,7 @@ export const LivePreview = forwardRef<LivePreviewHandle, Props>(
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={img.url}
+                  loading="lazy"
                   alt={img.altText ?? ""}
                   className="h-full w-full object-contain"
                   draggable={false}
@@ -347,6 +364,17 @@ export const LivePreview = forwardRef<LivePreviewHandle, Props>(
             );
           })}
         </div>
+      )}
+
+      {allGalleryImages.length > 6 && (
+        <button
+          type="button"
+          aria-expanded={showAllPhotos}
+          onClick={() => setShowAllPhotos((value) => !value)}
+          className="mx-auto block rounded-bolg-button border border-bolg-border px-4 py-2 text-xs text-bolg-text/70 transition hover:border-bolg-text hover:text-bolg-text"
+        >
+          {showAllPhotos ? "Ver menos fotos" : `Ver todas las fotos (${allGalleryImages.length})`}
+        </button>
       )}
 
       {logoBox && sizeCm && (

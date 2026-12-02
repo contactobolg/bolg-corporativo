@@ -1,5 +1,7 @@
+
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { CatalogSearchParams } from "./CatalogFilters";
@@ -11,15 +13,83 @@ type Props = {
   children: ReactNode;
 };
 
-/**
- * Wrapper colapsable para mobile. En desktop (lg+), los filtros se renderizan
- * siempre visibles en el sidebar sticky desde la página. Este componente solo
- * existe para la versión mobile/tablet.
- *
- * Muestra un botón "Filtros (n activos)" que toggle un panel con los filtros.
- * Si hay filtros activos, los muestra como chips deletables encima del botón
- * para que se entienda qué está aplicado sin necesidad de abrir el panel.
- */
+type ActiveFilter = {
+  key: keyof CatalogSearchParams;
+  label: string;
+};
+
+const STOCK_LABELS: Record<string, string> = {
+  available: "Con stock",
+  ready: "Con stock",
+  insufficient: "Stock insuficiente",
+  unavailable: "Sin stock",
+};
+
+function getActiveFilters(
+  active: CatalogSearchParams,
+): ActiveFilter[] {
+  const filters: ActiveFilter[] = [];
+
+  if (active.inStock && STOCK_LABELS[active.inStock]) {
+    filters.push({
+      key: "inStock",
+      label: STOCK_LABELS[active.inStock],
+    });
+  }
+
+  if (active.category) {
+    filters.push({
+      key: "category",
+      label: active.category,
+    });
+  }
+
+  if (active.technique) {
+    filters.push({
+      key: "technique",
+      label: active.technique,
+    });
+  }
+
+  if (active.sort === "price_asc") {
+    filters.push({
+      key: "sort",
+      label: "Precio: menor a mayor",
+    });
+  }
+
+  return filters;
+}
+
+function removeFilterHref(
+  active: CatalogSearchParams,
+  key: keyof CatalogSearchParams,
+): string {
+  const params = new URLSearchParams();
+
+  if (active.inStock && key !== "inStock") {
+    params.set("inStock", active.inStock);
+  }
+
+  if (active.category && key !== "category") {
+    params.set("category", active.category);
+  }
+
+  if (active.technique && key !== "technique") {
+    params.set("technique", active.technique);
+  }
+
+  if (active.sort === "price_asc" && key !== "sort") {
+    params.set("sort", active.sort);
+  }
+
+  const query = params.toString();
+
+  return query
+    ? `/catalogo?${query}`
+    : "/catalogo";
+}
+
 export function CatalogFiltersMobile({
   active,
   totalProducts,
@@ -28,12 +98,8 @@ export function CatalogFiltersMobile({
 }: Props) {
   const [open, setOpen] = useState(false);
 
-  const activeCount =
-    (active.category ? 1 : 0) +
-    (active.technique ? 1 : 0) +
-    (active.inStock ? 1 : 0) +
-    // price_desc es el default → no cuenta como filtro activo. Sólo price_asc.
-    (active.sort === "price_asc" ? 1 : 0);
+  const activeFilters = getActiveFilters(active);
+  const activeCount = activeFilters.length;
 
   return (
     <div className="lg:hidden">
@@ -47,22 +113,84 @@ export function CatalogFiltersMobile({
         aria-expanded={open}
       >
         <span className="flex items-center gap-3">
-          <svg width="14" height="12" viewBox="0 0 14 12" fill="none" aria-hidden>
-            <path d="M0 1h14M2 6h10M5 11h4" stroke="currentColor" strokeWidth="1.5" />
+          <svg
+            width="14"
+            height="12"
+            viewBox="0 0 14 12"
+            fill="none"
+            aria-hidden
+          >
+            <path
+              d="M0 1h14M2 6h10M5 11h4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
           </svg>
+
           <span className="text-xs uppercase tracking-[0.2em] text-bolg-text">
             Filtros
           </span>
+
           {activeCount > 0 && (
             <span className="rounded-full bg-bolg-text px-2 py-0.5 text-[10px] font-medium text-bolg-button-text">
               {activeCount}
             </span>
           )}
         </span>
+
         <span className="font-bolg-body text-xs tracking-normal text-bolg-text/60">
           {filteredCount} de {totalProducts}
         </span>
       </button>
+
+      {/* Filtros activos siempre visibles */}
+      {activeCount > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {activeFilters.map((filter) => (
+            <Link
+              key={filter.key}
+              href={
+                removeFilterHref(
+                  active,
+                  filter.key,
+                ) as never
+              }
+              scroll={false}
+              aria-label={`Eliminar filtro: ${filter.label}`}
+              className="inline-flex max-w-full items-center gap-2 rounded-sm border border-bolg-border bg-bolg-text/[0.03] px-3 py-2 font-bolg-body text-[11px] normal-case tracking-normal text-bolg-text/80 transition hover:border-bolg-text"
+            >
+              <span className="min-w-0">
+                {filter.label}
+              </span>
+
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 12 12"
+                fill="none"
+                className="shrink-0"
+                aria-hidden
+              >
+                <path
+                  d="M2 2L10 10M10 2L2 10"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </Link>
+          ))}
+
+          <Link
+            href="/catalogo"
+            scroll={false}
+            onClick={() => setOpen(false)}
+            className="px-1 py-2 font-bolg-body text-[11px] normal-case tracking-normal text-bolg-text/60 underline underline-offset-4 transition hover:text-bolg-text"
+          >
+            Limpiar filtros
+          </Link>
+        </div>
+      )}
 
       {open && (
         <div className="mt-4 rounded-bolg-card border border-bolg-border bg-bolg-bg p-5">

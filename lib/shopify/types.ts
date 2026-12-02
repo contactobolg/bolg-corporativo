@@ -24,8 +24,10 @@ export type ProductVariant = {
   sku: string | null;
   /** Atributos visibles para el cliente (color, talla, etc.). */
   selectedOptions: { name: string; value: string }[];
-  /** Precio retail base. El cálculo corporativo aplica volume_pricing sobre esto. */
+  /** Precio retail vigente, IVA incluido. */
   priceRetail: Money;
+  /** PVP regular de referencia, IVA incluido. */
+  priceRegular?: Money;
   image: ShopifyImage | null;
   /** Disponibilidad consultada vía Storefront. Stock real va por Admin API. */
   availableForSale: boolean;
@@ -62,8 +64,6 @@ export type PrintTechniqueId =
  * ID de la técnica virtual "Sin personalización" — se inyecta en todos los
  * productos al mapear desde Shopify. Precio 0, sin setup, sin lead extra;
  * compatible con todas las zonas. Se usa para vender el producto en blanco.
- * Ver [[reference-khumbu-spa]] — surgió cuando Craighouse pidió mochilas sin
- * logo y no había forma de cotizar sin cobrar el fee de personalización.
  */
 export const NO_PERSONALIZATION_TECHNIQUE_ID: PrintTechniqueId =
   "sin_personalizacion";

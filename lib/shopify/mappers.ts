@@ -9,10 +9,7 @@ import type {
 import { NO_PERSONALIZATION_TECHNIQUE_ID } from "./types";
 
 /**
- * Técnica virtual "Sin personalización" — se agrega al final de printTechniques
- * de cada producto para que el cliente pueda cotizar sin logo/impresión.
- * Compatible con todas las zonas (availableAreaIds las llenamos en runtime
- * con las zonas del producto para que el filtro por zona no la esconda).
+ * Técnica virtual "Sin personalización".
  */
 function buildNoPersonalizationTechnique(
   areaIds: string[],
@@ -31,16 +28,17 @@ function buildNoPersonalizationTechnique(
 }
 
 /**
- * Tipos parciales del response GraphQL — sin generar codegen completo.
- * Coincide con el fragment ProductFields en queries.ts.
+ * Tipos parciales del response GraphQL.
  */
 type RawMoney = { amount: string; currencyCode: string };
+
 type RawImage = {
   url: string;
   altText: string | null;
   width: number;
   height: number;
 };
+
 type RawMetafield = { value: string } | null;
 
 type RawVariantEdge = {
@@ -51,6 +49,7 @@ type RawVariantEdge = {
     availableForSale: boolean;
     selectedOptions: { name: string; value: string }[];
     price: RawMoney;
+    compareAtPrice?: RawMoney | null;
     image: RawImage | null;
   };
 };
@@ -87,48 +86,65 @@ class MissingMetafieldError extends Error {
 
 /**
  * Mapper Shopify GraphQL → CorporateProduct.
- *
- * Estricto: si faltan metafields corporate.*, lanza error claro indicando
- * qué configurar en Shopify Admin. Esto mantiene el dominio limpio y
- * evita defaults silenciosos que confundan al equipo comercial.
  */
 export function mapShopifyProductToCorporate(
   raw: RawShopifyProduct,
 ): CorporateProduct {
   const eligible = raw.eligible?.value === "true";
   const tagCorporate = raw.tags.includes("CORPORATIVO");
+
   if (!eligible && !tagCorporate) {
     throw new Error(
       `El producto "${raw.handle}" no es elegible para corporativo (sin tag CORPORATIVO ni metafield corporate.eligible=true).`,
     );
   }
 
-  if (!raw.minQty?.value) throw new MissingMetafieldError(raw.handle, "min_qty");
+  if (!raw.minQty?.value)
+    throw new MissingMetafieldError(raw.handle, "min_qty");
+
   if (!raw.leadTimeReorder?.value)
     throw new MissingMetafieldError(raw.handle, "lead_time_days_reorder");
+
   if (!raw.volumePricing?.value)
     throw new MissingMetafieldError(raw.handle, "volume_pricing");
+
   if (!raw.printAreas?.value)
     throw new MissingMetafieldError(raw.handle, "print_areas");
+
   if (!raw.printTechniques?.value)
     throw new MissingMetafieldError(raw.handle, "print_techniques");
 
   const minQty = Number.parseInt(raw.minQty.value, 10);
-  const leadTimeDaysReorder = Number.parseInt(raw.leadTimeReorder.value, 10);
+
+  const leadTimeDaysReorder = Number.parseInt(
+    raw.leadTimeReorder.value,
+    10,
+  );
+
   const baseCostUsd = raw.baseCostUsd?.value
     ? Number.parseFloat(raw.baseCostUsd.value)
     : 0;
-  const volumePricing = parseVolumePricing(raw.volumePricing.value, raw.handle);
-  const printAreas = parsePrintAreas(raw.printAreas.value, raw.handle);
+
+  const volumePricing = parseVolumePricing(
+    raw.volumePricing.value,
+    raw.handle,
+  );
+
+  const printAreas = parsePrintAreas(
+    raw.printAreas.value,
+    raw.handle,
+  );
+
   const parsedTechniques = parsePrintTechniques(
     raw.printTechniques.value,
     raw.handle,
   );
-  // "Sin personalización" al final: el default sigue siendo la primera técnica
-  // real. Compatible con todas las zonas del producto.
+
   const printTechniques: PrintTechnique[] = [
     ...parsedTechniques,
-    buildNoPersonalizationTechnique(printAreas.map((a) => a.id)),
+    buildNoPersonalizationTechnique(
+      printAreas.map((a) => a.id),
+    ),
   ];
 
   return {
@@ -145,8 +161,12 @@ export function mapShopifyProductToCorporate(
       width: 1200,
       height: 1200,
     },
-    images: raw.images.edges.map((e) => e.node satisfies ShopifyImage),
-    variants: raw.variants.edges.map((e) => mapVariant(e.node)),
+    images: raw.images.edges.map(
+      (e) => e.node satisfies ShopifyImage,
+    ),
+    variants: raw.variants.edges.map(
+      (e) => mapVariant(e.node),
+    ),
     minQty,
     leadTimeDaysReorder,
     baseCostUsd,
@@ -158,63 +178,128 @@ export function mapShopifyProductToCorporate(
 }
 
 /**
- * Categoría visible en el catálogo corporativo. Agrupa los productos de BØLG
- * en 3 buckets simples (más usable para B2B que las categorías retail granular):
- *
- *   - Mochilas y Bolsos (mochilas + duffels)
- *   - Botellas
- *   - Accesorios (jockey + billetera + llavero + cualquier otro chico)
- *
- * Prioriza el handle (consistente entre productos del Shopify de BØLG) y cae
- * al productType de Shopify como último recurso.
+ * Categoría visible en el catálogo corporativo.
  */
-function deriveCategory(productType: string, handle: string): string {
+function deriveCategory(
+  productType: string,
+  handle: string,
+): string {
   const h = handle.toLowerCase();
-  if (h.startsWith("mochila-") || h.startsWith("bolso-")) return "Mochilas y Bolsos";
-  if (h.startsWith("botella-")) return "Botellas";
-  if (h.startsWith("mug-") || h.startsWith("taza-") || h.startsWith("tazon-")) {
+
+  if (h.startsWith("mochila-") || h.startsWith("bolso-"))
+    return "Mochilas y Bolsos";
+
+  if (h.startsWith("botella-"))
+    return "Botellas";
+
+  if (
+    h.startsWith("mug-") ||
+    h.startsWith("taza-") ||
+    h.startsWith("tazon-")
+  ) {
     return "Mugs y Tazas";
   }
-  if (h.startsWith("jockey-") || h.startsWith("billetera-") || h.startsWith("llavero-")) {
+
+  if (
+    h.startsWith("jockey-") ||
+    h.startsWith("billetera-") ||
+    h.startsWith("llavero-")
+  ) {
     return "Accesorios";
   }
-  // Fallback: usar productType de Shopify normalizado o "Productos"
+
   const pt = productType.toLowerCase();
-  if (pt.includes("mochila") || pt.includes("bolso")) return "Mochilas y Bolsos";
-  if (pt.includes("botella")) return "Botellas";
-  if (pt.includes("mug") || pt.includes("taza") || pt.includes("tazón")) {
+
+  if (pt.includes("mochila") || pt.includes("bolso"))
+    return "Mochilas y Bolsos";
+
+  if (pt.includes("botella"))
+    return "Botellas";
+
+  if (
+    pt.includes("mug") ||
+    pt.includes("taza") ||
+    pt.includes("tazón")
+  ) {
     return "Mugs y Tazas";
   }
-  if (pt.includes("jockey") || pt.includes("billetera") || pt.includes("llavero")) {
+
+  if (
+    pt.includes("jockey") ||
+    pt.includes("billetera") ||
+    pt.includes("llavero")
+  ) {
     return "Accesorios";
   }
+
   return productType || "Productos";
 }
 
-function mapVariant(v: RawVariantEdge["node"]): ProductVariant {
+/**
+ * Mapea la variante y determina su PVP regular.
+ *
+ * Si existe un precio de comparación válido y superior
+ * al precio vigente, se utiliza como PVP regular.
+ * De lo contrario, se utiliza el precio vigente.
+ *
+ * Ambos precios incluyen IVA.
+ */
+function mapVariant(
+  v: RawVariantEdge["node"],
+): ProductVariant {
+  const retailAmount = Number.parseFloat(v.price.amount);
+
+  const compareAtAmount = v.compareAtPrice
+    ? Number.parseFloat(v.compareAtPrice.amount)
+    : 0;
+
+  const hasValidCompareAtPrice =
+    Number.isFinite(compareAtAmount) &&
+    compareAtAmount > retailAmount &&
+    v.compareAtPrice?.currencyCode === v.price.currencyCode;
+
+  const regularAmount = hasValidCompareAtPrice
+    ? compareAtAmount
+    : retailAmount;
+
   return {
     id: v.id,
     title: v.title,
     sku: v.sku,
     availableForSale: v.availableForSale,
     selectedOptions: v.selectedOptions,
+
     priceRetail: {
-      amount: Number.parseFloat(v.price.amount),
+      amount: retailAmount,
       currencyCode: v.price.currencyCode as "CLP" | "USD",
     },
+
+    priceRegular: {
+      amount: regularAmount,
+      currencyCode: v.price.currencyCode as "CLP" | "USD",
+    },
+
     image: v.image,
   };
 }
 
-function parseVolumePricing(raw: string, handle: string): VolumeBreak[] {
+function parseVolumePricing(
+  raw: string,
+  handle: string,
+): VolumeBreak[] {
   try {
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new Error("no es un array");
+
+    if (!Array.isArray(parsed))
+      throw new Error("no es un array");
+
     return parsed
-      .map((b: { minQty?: number; unitPriceNet?: number }) => ({
-        minQty: Number(b.minQty),
-        unitPriceNet: Number(b.unitPriceNet),
-      }))
+      .map(
+        (b: { minQty?: number; unitPriceNet?: number }) => ({
+          minQty: Number(b.minQty),
+          unitPriceNet: Number(b.unitPriceNet),
+        }),
+      )
       .sort((a, b) => a.minQty - b.minQty);
   } catch (err) {
     throw new Error(
@@ -223,10 +308,16 @@ function parseVolumePricing(raw: string, handle: string): VolumeBreak[] {
   }
 }
 
-function parsePrintAreas(raw: string, handle: string): PrintArea[] {
+function parsePrintAreas(
+  raw: string,
+  handle: string,
+): PrintArea[] {
   try {
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new Error("no es un array");
+
+    if (!Array.isArray(parsed))
+      throw new Error("no es un array");
+
     return parsed as PrintArea[];
   } catch (err) {
     throw new Error(
@@ -235,10 +326,16 @@ function parsePrintAreas(raw: string, handle: string): PrintArea[] {
   }
 }
 
-function parsePrintTechniques(raw: string, handle: string): PrintTechnique[] {
+function parsePrintTechniques(
+  raw: string,
+  handle: string,
+): PrintTechnique[] {
   try {
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new Error("no es un array");
+
+    if (!Array.isArray(parsed))
+      throw new Error("no es un array");
+
     return parsed as PrintTechnique[];
   } catch (err) {
     throw new Error(

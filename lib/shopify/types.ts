@@ -1,3 +1,4 @@
+
 /**
  * Tipos del dominio corporativo de BOLG.
  *
@@ -104,6 +105,14 @@ export type CorporateProduct = {
   featuredImage: ShopifyImage;
   /** Galería completa. */
   images: ShopifyImage[];
+
+  /**
+   * Posición de la fotografía para previsualizar el grabado.
+   * Proviene de custom.personalizacion_imagen_pos en Shopify.
+   * La posición 1 corresponde a la primera fotografía.
+   */
+  personalizationImagePosition?: number;
+
   variants: ProductVariant[];
 
   /** Mínimo de unidades para cotizar este producto en B2B. */

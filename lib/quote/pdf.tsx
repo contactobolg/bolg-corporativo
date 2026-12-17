@@ -349,8 +349,8 @@ export function QuotePDF({
                   {/* Thumbnail del producto + textos al lado, para que el
                       cliente recuerde visualmente qué cotizó. react-pdf
                       descarga la imagen del CDN al generar el PDF. */}
-                  {line.productImageUrl ? (
-                    <Image src={line.productImageUrl} style={styles.thumb} />
+                  {(line.mockupDataUrl || line.productImageUrl) ? (
+                    <Image src={line.mockupDataUrl || line.productImageUrl} style={styles.thumb} />
                   ) : (
                     <View style={styles.thumb} />
                   )}

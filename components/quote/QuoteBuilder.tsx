@@ -110,9 +110,10 @@ function LineRow({ line }: { line: CartLine }) {
         href={`/catalogo/${line.productHandle}` as never}
         className="relative aspect-square w-full overflow-hidden bg-bolg-image-bg-light sm:w-[120px]"
       >
-        {line.productImageUrl && (
+        {(line.mockupDataUrl || line.productImageUrl) && (
           <Image
-            src={line.productImageUrl}
+            src={line.mockupDataUrl ?? line.productImageUrl}
+            unoptimized={!!line.mockupDataUrl}
             alt={line.productTitle}
             fill
             sizes="120px"
@@ -135,9 +136,11 @@ function LineRow({ line }: { line: CartLine }) {
             <>
               <Detail label="Técnica" value={line.techniqueLabel} />
               <Detail label="Zona" value={line.areaLabel} />
+              {line.designMode && <Detail label="Diseño" value={line.designMode === "assistance"?"Solicita asesoría":"Definido por cliente"}/>}
+              {line.designMode==="custom" && line.design?.widthCm != null && line.design?.heightCm != null && <Detail label="Tamaño estimado" value={line.design.widthCm.toFixed(1)+" × "+line.design.heightCm.toFixed(1)+" cm"}/>}
             </>
           )}
-          <Detail label="Fecha objetivo" value={formatCivil(line.requiredDate)} />
+          <Detail label="Fecha requerida" value={formatCivil(line.requiredDate)} />
           {line.delivery && <><Detail label="Primera entrega estimada" value={formatCivil(line.delivery.minimumDeliveryDate)}/><Detail label="Destino" value={line.delivery.commune+", "+regions[line.delivery.region]}/></>}
           {line.occasion && <Detail label="Contexto" value={line.occasion} />}
         </dl>

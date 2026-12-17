@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   submitQuoteAction,
   type SubmitResult,
+  type PreviewFile,
 } from "@/lib/quote/submit-action";
 import { clearCart, type CartLine } from "@/lib/quote/storage";
 import { cn } from "@/lib/utils/cn";
@@ -109,7 +110,7 @@ export function QuoteSubmitDrawer({
       >
         <header className="flex items-center justify-between border-b border-bolg-border px-6 py-5">
           <span className="font-bolg-heading text-xs uppercase tracking-[0.22em] text-bolg-text/60">
-            {state?.ok ? "Cotización enviada" : "Enviar cotización"}
+            {state?.ok ? state.dryRun ? "Cotización de prueba" : "Cotización enviada" : "Enviar cotización"}
           </span>
           <button
             type="button"
@@ -128,6 +129,8 @@ export function QuoteSubmitDrawer({
           <SuccessView
             quoteNumber={state.quoteNumber}
             dryRun={state.dryRun}
+            previewFiles={state.previewFiles}
+            previewOmitted={state.previewOmitted}
             onClose={handleClose}
           />
         ) : (
@@ -318,14 +321,18 @@ function FieldTextarea({
 function SuccessView({
   quoteNumber,
   dryRun,
+  previewFiles,
+  previewOmitted,
   onClose,
 }: {
   quoteNumber: string;
   dryRun: boolean;
+  previewFiles?: PreviewFile[];
+  previewOmitted?: string[];
   onClose: () => void;
 }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-8 py-12 text-center">
+    <div className="flex flex-1 flex-col items-center overflow-y-auto px-8 py-8 text-center">
       <div className="flex h-14 w-14 items-center justify-center rounded-full border border-bolg-text">
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
           <path
@@ -356,6 +363,18 @@ function SuccessView({
         </p>
       )}
 
+      {dryRun && !!previewFiles?.length && <div className="mt-6 w-full space-y-2 text-left">
+        <h3 className="text-xs uppercase tracking-[0.15em]">Archivos generados</h3>
+        <p className="text-xs text-bolg-text/70">Descarga y revisa los dos correos HTML, el PDF y los adjuntos que habría recibido BØLG. Abre los HTML en el navegador.</p>
+        {previewFiles.map(file=><button key={file.filename} type="button" className="block w-full break-all rounded border border-bolg-border p-3 text-left text-xs hover:border-bolg-text" onClick={()=>{
+          const binary=atob(file.base64);
+          const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+          const url=URL.createObjectURL(new Blob([bytes],{type:file.mime}));
+          const a=document.createElement("a");a.href=url;a.download=file.filename;document.body.appendChild(a);a.click();a.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),5000);
+        }}>Descargar {file.filename}</button>)}
+      </div>}
+      {!!previewOmitted?.length && <p role="status" className="mt-3 text-xs text-bolg-error">No se pudieron incluir en la descarga por tamaño: {previewOmitted.join(", ")}. Prueba con menos productos o logos más ligeros.</p>}
       <div className="mt-8 flex w-full max-w-xs flex-col gap-3">
         <Link
           href="/catalogo"

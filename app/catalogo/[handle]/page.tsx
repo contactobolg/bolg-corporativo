@@ -94,6 +94,7 @@ export default async function PDPPage({ params }: Props) {
 
       <div className="mt-8">
         <ProductConfigurator
+          key={product.id}
           product={product}
           inventoryByVariantId={inventoryByVariantId}
           deliveryPolicy={await getPolicy()}

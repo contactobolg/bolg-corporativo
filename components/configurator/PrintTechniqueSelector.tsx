@@ -67,6 +67,7 @@ export function PrintTechniqueSelector({
               <div className="flex items-stretch gap-1 px-4 py-3">
                 <button
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => onChange(t.id)}
                   className="flex flex-1 flex-col gap-2 text-left"
                 >

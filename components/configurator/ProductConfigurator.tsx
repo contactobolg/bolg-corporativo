@@ -7,7 +7,7 @@ import {canQuoteQuantity, type QuantityInput} from "@/lib/utils/quantity";
 import type { CorporateProduct } from "@/lib/shopify/types";
 import { NO_PERSONALIZATION_TECHNIQUE_ID } from "@/lib/shopify/types";
 import { calculateLinePricing } from "@/lib/quote/pricing";
-import { deliveryEstimate, resolveRequestedDate, regions, destinations, formatCivil, formatCivilWeekday, productionDays, type DeliveryPolicy } from "@/lib/delivery/calendar";
+import { deliveryEstimate, resolveRequestedDate, addDays, regions, destinations, formatCivil, formatCivilWeekday, productionDays, type DeliveryPolicy } from "@/lib/delivery/calendar";
 import { VariantSelector } from "./VariantSelector";
 import { PrintAreaSelector } from "./PrintAreaSelector";
 import { PrintTechniqueSelector } from "./PrintTechniqueSelector";
@@ -28,14 +28,17 @@ type Props = {
 export function ProductConfigurator({ product, inventoryByVariantId, deliveryPolicy }: Props) {
   const firstVariant = product.variants[0];
   const firstArea = product.printAreas[0];
-  const firstTechnique = product.printTechniques[0];
+  const defaultTechnique = product.printTechniques.find(
+    (technique) => technique.id === NO_PERSONALIZATION_TECHNIQUE_ID,
+  ) ?? product.printTechniques[0];
 
   const [variantId, setVariantId] = useState<string>(firstVariant?.id ?? "");
   const [areaId, setAreaId] = useState<string>(firstArea?.id ?? "");
-  const [techniqueId, setTechniqueId] = useState<string>(firstTechnique?.id ?? "");
+  const [techniqueId, setTechniqueId] = useState<string>(defaultTechnique?.id ?? "");
   const [quantityInput, setQuantity] = useState<QuantityInput>(product.minQty);
   const quantity = Number(quantityInput);
   const quantityValid = canQuoteQuantity(quantityInput,product.minQty);
+  const [useLaterDate, setUseLaterDate] = useState(false);
   const [requiredDate, setRequiredDate] = useState<string>("");
   const [region,setRegion]=useState("");
   const [commune,setCommune]=useState("");
@@ -88,8 +91,8 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
   const requiresReorder = quantityValid && quantity > stock;
   const availableAlternatives = requiresReorder ? product.variants.filter(v=>v.id!==variantId && (inventoryByVariantId[v.id]??0)>=quantity) : [];
   const estimate = activeTechnique && quantityValid ? deliveryEstimate({region,commune,quantity,stock,reorderDays:product.leadTimeDaysReorder,techniqueDays:activeTechnique.extraLeadDays,techniqueId:activeTechnique.id,policy:deliveryPolicy}) : null;
-  const requestedDate = estimate ? resolveRequestedDate(requiredDate, estimate.earliest) : null;
-  const dateValid = requestedDate !== null;
+  const requestedDate = estimate ? resolveRequestedDate(useLaterDate ? requiredDate : "", estimate.earliest) : null;
+  const dateValid = requestedDate !== null && (!useLaterDate || !!requestedDate);
 
   // Imagen principal antes de subir un logo.
   const previewImage = useMemo(() => {
@@ -235,8 +238,12 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
               <p className="text-[10px] uppercase tracking-[0.16em] text-bolg-text/55">Primera entrega estimada*</p>
               <p className="mt-1 font-bolg-heading text-lg font-medium tracking-normal">{formatCivilWeekday(estimate.earliest)}</p>
             </div>
-            <DateSelector value={requiredDate} onChange={setRequiredDate} min={estimate.earliest}/>
-            {requiredDate && !dateValid && <p role="alert" className="text-xs text-red-700">La fecha seleccionada ya no está disponible. Elige una fecha desde {formatCivil(estimate.earliest)}.</p>}
+            <DateSelector value={requiredDate} onChange={setRequiredDate} min={addDays(estimate.earliest, 1)}
+              checked={useLaterDate} onCheckedChange={(checked) => {
+                setUseLaterDate(checked);
+                if (!checked) setRequiredDate("");
+              }}/>
+            {useLaterDate && requiredDate && !dateValid && <p role="alert" className="text-xs text-red-700">Elige una fecha posterior al {formatCivil(estimate.earliest)}.</p>}
             <p className="text-[11px] leading-relaxed tracking-normal text-neutral-500">* Plazo sujeto a confirmación del pedido, diseño y disponibilidad.</p>
           </div>}
         </section>

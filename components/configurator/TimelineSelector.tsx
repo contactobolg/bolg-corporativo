@@ -18,10 +18,14 @@ export function DateSelector({
   onChange,
   min,
   disabled=false,
+  checked=true,
+  onCheckedChange,
 }: {
   value: string;
   min?: string;
   disabled?:boolean;
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
   onChange: (iso: string) => void;
 }) {
   const dateId = useId();
@@ -29,25 +33,37 @@ export function DateSelector({
 
   return (
     <div>
-      <label
-        htmlFor={dateId}
-        className="text-xs uppercase tracking-[0.2em] text-bolg-text/60"
-      >
-        ¿Necesitas los productos para una fecha posterior? (opcional)
-      </label>
-      <input
-        id={dateId}
-        type="date"
-        min={min ?? todayIso}
-        disabled={disabled}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-2 block h-11 w-full rounded-bolg-input border border-bolg-border bg-bolg-bg px-4 font-bolg-body text-base normal-case tracking-normal text-bolg-text outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-300 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400" 
-      />
-      <p className="mt-2 text-xs leading-relaxed tracking-normal text-bolg-text/60">
-        Si no seleccionas una fecha, consideraremos la primera entrega estimada.
-      </p>
-      {value && <button type="button" disabled={disabled} onClick={()=>onChange("")} className="mt-2 text-xs underline underline-offset-4 text-bolg-text">Usar primera entrega estimada</button>}
+      {onCheckedChange ? (
+        <label className="flex cursor-pointer items-center gap-2 text-xs normal-case tracking-normal text-bolg-text/80">
+          <input
+            type="checkbox"
+            checked={checked}
+            disabled={disabled}
+            onChange={(e) => onCheckedChange(e.target.checked)}
+            className="h-4 w-4 shrink-0 accent-neutral-900"
+          />
+          ¿Necesitas los productos para una fecha posterior?
+        </label>
+      ) : (
+        <label htmlFor={dateId} className="text-xs text-bolg-text/80">
+          ¿Necesitas los productos para una fecha posterior?
+        </label>
+      )}
+      {checked && (
+        <>
+          <input
+            id={dateId}
+            aria-label="Fecha posterior de entrega"
+            type="date"
+            min={min ?? todayIso}
+            disabled={disabled}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="mt-2 block h-11 w-full rounded-bolg-input border border-bolg-border bg-bolg-bg px-4 font-bolg-body text-base normal-case tracking-normal text-bolg-text outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-300 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+          />
+          {onCheckedChange && !value && <p className="mt-2 text-xs text-bolg-text/60">Selecciona una fecha o desmarca la casilla.</p>}
+        </>
+      )}
     </div>
   );
 }

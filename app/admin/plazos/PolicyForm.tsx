@@ -5,7 +5,7 @@ import {durationBreakdown,personalizationTechniques,quantityBands,plainQuantityB
 
 const fieldClass="h-10 w-full rounded-bolg-input border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-300";
 const fields=[["extraDays","Días extra generales (todos los pedidos)"],["rmDays","Despacho RM centro"],["peripheryDays","Despacho RM periferia"],["regionalExtraDays","Días extra para regiones"]] as const;
-export function PolicyForm({policy,canSave}:{policy:DeliveryPolicy;canSave:boolean}){
+export function PolicyForm({policy}:{policy:DeliveryPolicy}){
  const [result,action,pending]=useActionState(updatePolicy,"");
  const [draft,setDraft]=useState(policy);
  const [testTechnique,setTestTechnique]=useState("laser");
@@ -17,7 +17,6 @@ export function PolicyForm({policy,canSave}:{policy:DeliveryPolicy;canSave:boole
  const updateVolume=(id:string,min:number,value:string)=>setDraft(p=>{const map={...p.techniqueVolumeExtras?.[id]};if(value==="")delete map[String(min)];else map[String(min)]=Number(value);return {...p,techniqueVolumeExtras:{...p.techniqueVolumeExtras,[id]:map}}});
  const simulated=durationBreakdown(draft,testTechnique,testQuantity,shopifyDays);
  return <form action={action} className="space-y-8 font-bolg-body normal-case tracking-normal">
- {!canSave&&<p className="border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm">El panel está en modo revisión. Puedes simular los plazos, pero para guardar falta configurar el acceso y el almacenamiento KV del entorno de prueba.</p>}
  <section className="space-y-4"><h2 className="text-sm font-medium uppercase tracking-widest">Productos sin personalización</h2>
  <p className="text-sm text-neutral-600">Preparación base + días adicionales del tramo de cantidad + extra general si corresponde. Se suma el despacho al destino. No se aplican tiempos de logo.</p>
  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -44,7 +43,6 @@ export function PolicyForm({policy,canSave}:{policy:DeliveryPolicy;canSave:boole
  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{fields.map(([key,label])=><label key={key} className="block text-sm">{label} (días hábiles)<input className={"mt-1 "+fieldClass} type="number" name={key} min={["preparationDays","rmDays","peripheryDays"].includes(key)?1:0} max={365} value={draft[key]} onChange={e=>setDraft(p=>({...p,[key]:Number(e.target.value)}))} required/></label>)}</div>
  <label className="block text-sm">No ofrecer entregas antes de (opcional)<input className={"mt-1 "+fieldClass} type="date" name="notBefore" defaultValue={policy.notBefore}/></label>
  <label className="block text-sm">Cierres extraordinarios y feriados regionales (AAAA-MM-DD, separados por coma o salto de línea)<textarea className="mt-1 block w-full rounded-bolg-input border border-neutral-200 p-3" name="closedDates" defaultValue={policy.closedDates.join("\n")}/></label></section>
- <label className="block text-sm max-w-sm">Clave de administración<input className={"mt-1 "+fieldClass} type="password" name="secret" autoComplete="current-password" required disabled={!canSave}/></label>
- <button className="rounded-bolg-button bg-bolg-button px-6 py-3 text-xs uppercase tracking-widest text-bolg-button-text disabled:opacity-40" disabled={pending||!canSave}>{pending?"Guardando…":"Guardar plazos"}</button>
+ <button className="rounded-bolg-button bg-bolg-button px-6 py-3 text-xs uppercase tracking-widest text-bolg-button-text disabled:opacity-40" disabled={pending}>{pending?"Guardando…":"Guardar plazos"}</button>
  <p role="status" className="text-sm">{result}</p></form>
 }

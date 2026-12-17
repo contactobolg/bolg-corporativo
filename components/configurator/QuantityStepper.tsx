@@ -1,13 +1,14 @@
 "use client";
 
 import { useId } from "react";
+import {parseQuantityInput, type QuantityInput} from "@/lib/utils/quantity";
 import { formatCLP } from "@/lib/utils/money";
 import { cn } from "@/lib/utils/cn";
 
 type Props = {
-  value: number;
+  value: QuantityInput;
   minQty: number;
-  onChange: (q: number) => void;
+  onChange: (q: QuantityInput) => void;
   nextBreak: {
     minQty: number;
     savings: number;
@@ -22,10 +23,10 @@ export function QuantityStepper({
   nextBreak,
 }: Props) {
   const id = useId();
-  const isBelowMin = value < minQty;
+  const isBelowMin = value !== "" && value < minQty;
 
-  const dec = () => onChange(Math.max(1, value - 1));
-  const inc = () => onChange(value + 1);
+  const dec = () => onChange(Math.max(0, Number(value) - 1));
+  const inc = () => onChange(value === "" ? minQty : Math.min(Number.MAX_SAFE_INTEGER, value + 1));
 
   const savingsTotalNet = nextBreak?.savings ?? 0;
 
@@ -61,13 +62,15 @@ export function QuantityStepper({
 
         <input
           id={id}
-          type="number"
+          type="text"
           inputMode="numeric"
-          min={1}
+          pattern="[0-9]*"
+          aria-invalid={isBelowMin}
+          aria-describedby={isBelowMin ? id + "-minimum" : undefined}
           value={value}
           onChange={(e) => {
-            const n = Number.parseInt(e.target.value, 10);
-            onChange(Number.isFinite(n) && n > 0 ? n : 1);
+            const n = parseQuantityInput(e.target.value);
+            if (n !== undefined) onChange(n);
           }}
           className={cn(
             "h-12 min-w-0 flex-1 rounded-bolg-input border bg-bolg-bg px-4 text-center font-bolg-heading text-2xl font-light tracking-tight outline-none focus:border-bolg-text",
@@ -88,9 +91,8 @@ export function QuantityStepper({
       </div>
 
       {isBelowMin && (
-        <p className="mt-2 text-xs text-bolg-error">
-          Bajo el mínimo de cotización ({minQty} unidades).
-          Sube para tarifa corporativa.
+        <p id={id + "-minimum"} className="mt-2 text-xs text-bolg-error">
+          La cantidad mínima para cotizar es de {minQty} unidades.
         </p>
       )}
 

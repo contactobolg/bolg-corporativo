@@ -2,6 +2,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {canQuoteQuantity, type QuantityInput} from "@/lib/utils/quantity";
 import type { CorporateProduct } from "@/lib/shopify/types";
 import { NO_PERSONALIZATION_TECHNIQUE_ID } from "@/lib/shopify/types";
 import { calculateLinePricing } from "@/lib/quote/pricing";
@@ -31,7 +33,9 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
   const [variantId, setVariantId] = useState<string>(firstVariant?.id ?? "");
   const [areaId, setAreaId] = useState<string>(firstArea?.id ?? "");
   const [techniqueId, setTechniqueId] = useState<string>(firstTechnique?.id ?? "");
-  const [quantity, setQuantity] = useState<number>(product.minQty);
+  const [quantityInput, setQuantity] = useState<QuantityInput>(product.minQty);
+  const quantity = Number(quantityInput);
+  const quantityValid = canQuoteQuantity(quantityInput,product.minQty);
   const [requiredDate, setRequiredDate] = useState<string>("");
   const [region,setRegion]=useState("");
   const [commune,setCommune]=useState("");
@@ -67,7 +71,7 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
     activeTechnique?.id === NO_PERSONALIZATION_TECHNIQUE_ID;
 
   const pricing = useMemo(() => {
-    if (!activeTechnique) return null;
+    if (!activeTechnique || !quantityValid) return null;
     try {
       return calculateLinePricing({
         product,
@@ -79,9 +83,12 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
     } catch {
       return null;
     }
-  }, [product, quantity, activeTechnique, selectedVariant]);
+  }, [product, quantity, quantityValid, activeTechnique, selectedVariant]);
 
-  const estimate = activeTechnique ? deliveryEstimate({region,commune,quantity,stock:inventoryByVariantId[variantId]??0,reorderDays:product.leadTimeDaysReorder,techniqueDays:activeTechnique.extraLeadDays,techniqueId:activeTechnique.id,policy:deliveryPolicy}) : null;
+  const stock = inventoryByVariantId[variantId]??0;
+  const requiresReorder = quantityValid && quantity > stock;
+  const availableAlternatives = requiresReorder ? product.variants.filter(v=>v.id!==variantId && (inventoryByVariantId[v.id]??0)>=quantity) : [];
+  const estimate = activeTechnique && quantityValid ? deliveryEstimate({region,commune,quantity,stock,reorderDays:product.leadTimeDaysReorder,techniqueDays:activeTechnique.extraLeadDays,techniqueId:activeTechnique.id,policy:deliveryPolicy}) : null;
   const dateValid = !!estimate && (flexible || (requiredDate >= estimate.earliest && validDate(requiredDate)));
 
   // Imagen principal antes de subir un logo.
@@ -174,14 +181,14 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
             selectedId={activeTechnique.id}
             onChange={setTechniqueId}
             availableForAreaId={areaId}
-            productionDaysFor={(t)=>productionDays(deliveryPolicy,t.id,quantity,t.extraLeadDays)}
+            productionDaysFor={(t)=>productionDays(deliveryPolicy,t.id,quantityValid?quantity:product.minQty,t.extraLeadDays)}
           />
         )}
 
 
 
         <QuantityStepper
-          value={quantity}
+          value={quantityInput}
           minQty={product.minQty}
           onChange={setQuantity}
           nextBreak={pricing?.nextBreak ?? null}
@@ -214,6 +221,15 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
               </div>
             </label>)}
           </div>
+          {requiresReorder && <div role="status" className="rounded-bolg-input border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm leading-relaxed tracking-normal">
+            <p className="font-medium text-bolg-text">Disponibilidad limitada</p>
+            <p className="mt-1 text-bolg-text/75">La cantidad solicitada supera nuestro stock disponible. La fecha estimada incluye el plazo de reposición.</p>
+            <p className="mt-2 text-bolg-text/75">Si necesitas recibir antes, puedes reducir la cantidad o revisar otros modelos y colores.</p>
+            {availableAlternatives.length>0 && <div className="mt-3 flex flex-wrap items-center gap-2">
+              {availableAlternatives.map(v=><button key={v.id} type="button" onClick={()=>setVariantId(v.id)} className="rounded-bolg-button border border-bolg-border bg-white px-3 py-2 text-xs text-bolg-text hover:border-bolg-text">Ver {v.title}</button>)}
+            </div>}
+            <Link href={"/catalogo?"+new URLSearchParams({inStock:"available",category:product.category}).toString()} className="mt-3 inline-block text-xs font-medium text-bolg-text underline underline-offset-4">Ver alternativas con stock</Link>
+          </div>}
           {estimate && <div className="space-y-4">
             <div className="rounded-bolg-input border border-neutral-200 bg-neutral-50 px-4 py-3" aria-live="polite">
               <p className="text-[10px] uppercase tracking-[0.16em] text-bolg-text/55">Primera entrega estimada*</p>

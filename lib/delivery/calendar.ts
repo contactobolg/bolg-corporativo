@@ -2,8 +2,11 @@ import communes from "./communes.json";
 export const regions: Record<string,string> = {AP:"Arica y Parinacota",TA:"Tarapacá",AN:"Antofagasta",AT:"Atacama",CO:"Coquimbo",VS:"Valparaíso",RM:"Metropolitana",LI:"O’Higgins",ML:"Maule",NB:"Ñuble",BI:"Biobío",AR:"La Araucanía",LR:"Los Ríos",LL:"Los Lagos",AI:"Aysén",MA:"Magallanes"};
 export const destinations: Record<string,{name:string;days:number;periphery?:boolean}[]> = communes;
 export const quantityBands = [
-  {min:1,label:"1–19"}, {min:20,label:"20–29"}, {min:30,label:"30–49"},
+  {min:10,label:"10–19"}, {min:20,label:"20–29"}, {min:30,label:"30–49"},
   {min:50,label:"50–99"}, {min:100,label:"100–199"}, {min:200,label:"200–499"}, {min:500,label:"500+"},
+] as const;
+export const plainQuantityBands = [
+  {min:10,label:"10–50"}, {min:51,label:"51–100"}, {min:101,label:"101–200"}, {min:201,label:"201+"},
 ] as const;
 export const personalizationTechniques = [
   {id:"laser",label:"Grabado láser",note:"Producción interna"},
@@ -13,8 +16,14 @@ export const personalizationTechniques = [
   {id:"transfer_dtf",label:"Transfer DTF",note:""},
   {id:"sublimacion",label:"Sublimación",note:""},
 ] as const;
-export type DeliveryPolicy={preparationDays:number;extraDays:number;rmDays:number;peripheryDays:number;regionalExtraDays:number;notBefore:string;closedDates:string[]; techniqueOverrides?:Record<string,number>; techniqueVolumeDays?:Record<string,Record<string,number>>; techniqueExtraDays?:Record<string,number>};
-export const defaultPolicy: DeliveryPolicy={preparationDays:1,extraDays:0,rmDays:1,peripheryDays:1,regionalExtraDays:0,notBefore:"",closedDates:[]};
+export type DeliveryPolicy={preparationDays:number;extraDays:number;rmDays:number;peripheryDays:number;regionalExtraDays:number;notBefore:string;closedDates:string[]; techniqueOverrides?:Record<string,number>; plainVolumeExtras:Record<string,number>; techniqueVolumeExtras?:Record<string,Record<string,number>>; techniqueExtraDays?:Record<string,number>};
+const defaultTechniqueExtras={"10":3,"20":5,"30":7,"50":9,"100":15,"200":18,"500":25};
+export const defaultPolicy: DeliveryPolicy={
+ preparationDays:2,extraDays:0,rmDays:1,peripheryDays:1,regionalExtraDays:0,notBefore:"",closedDates:[],
+ plainVolumeExtras:{"10":0,"51":2,"101":4,"201":6},
+ techniqueOverrides:Object.fromEntries(personalizationTechniques.map(t=>[t.id,t.id==="laser"?3:10])),
+ techniqueVolumeExtras:Object.fromEntries(personalizationTechniques.map(t=>[t.id,{...defaultTechniqueExtras}])),
+};
 export function chileToday(now=new Date()):string {
  const p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Santiago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
  return ["year","month","day"].map(k=>p.find(x=>x.type===k)?.value).join("-");
@@ -27,13 +36,19 @@ export function formatCivilWeekday(s:string){
  const value=new Intl.DateTimeFormat("es-CL",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date(s));
  return value.charAt(0).toUpperCase()+value.slice(1);
 }
-// Tramos independientes: un campo vacío usa el plazo de técnica o de Shopify.
-// El incremento por demanda se aplica únicamente a la técnica seleccionada.
+// Los tramos son adicionales a la base, no acumulativos entre sí.
+function bandMin(bands:readonly [{min:number},...{min:number}[]],quantity:number){
+ return String([...bands].reverse().find(b=>quantity>=b.min)?.min??bands[0].min);
+}
+export function durationBreakdown(policy:DeliveryPolicy,techniqueId:string|undefined,quantity:number,shopifyDays:number){
+ const plain=techniqueId==="sin_personalizacion";
+ const base=plain?policy.preparationDays:techniqueId?policy.techniqueOverrides?.[techniqueId]??shopifyDays:shopifyDays;
+ const volume=plain?policy.plainVolumeExtras[bandMin(plainQuantityBands,quantity)]??0:techniqueId?policy.techniqueVolumeExtras?.[techniqueId]?.[bandMin(quantityBands,quantity)]??0:0;
+ const demand=plain||!techniqueId?0:policy.techniqueExtraDays?.[techniqueId]??0;
+ return {base,volume,demand,total:Math.max(0,base)+volume+demand};
+}
 export function productionDays(policy:DeliveryPolicy,techniqueId:string|undefined,quantity:number,shopifyDays:number){
- if(techniqueId==="sin_personalizacion")return 0;
- const band=[...quantityBands].reverse().find(b=>quantity>=b.min)??quantityBands[0];
- const base=techniqueId?(policy.techniqueVolumeDays?.[techniqueId]?.[String(band.min)]??policy.techniqueOverrides?.[techniqueId]??shopifyDays):shopifyDays;
- return Math.max(0,base)+(techniqueId?policy.techniqueExtraDays?.[techniqueId]??0:0);
+ return techniqueId==="sin_personalizacion"?0:durationBreakdown(policy,techniqueId,quantity,shopifyDays).total;
 }
 function weekday(s:string){return new Date(s+"T00:00:00Z").getUTCDay()}
 function holidays(y:number){
@@ -58,8 +73,11 @@ export function deliveryEstimate(input:{region:string;commune:string;quantity:nu
  const today=input.today??chileToday();
  const stockDate=quantity>stock?addDays(today,Math.max(0,reorderDays)):today;
  const start=rollBusiness(stockDate,p);
- const personalizationDays=productionDays(p,input.techniqueId,input.productionQuantity??quantity,techniqueDays);
- const ready=addBusiness(start,p.preparationDays+p.extraDays+personalizationDays,p);
+ const duration=durationBreakdown(p,input.techniqueId,input.productionQuantity??quantity,techniqueDays);
+ const plain=input.techniqueId==="sin_personalizacion";
+ const personalizationDays=plain?0:duration.total;
+ const preparationDays=plain?duration.total:0;
+ const ready=addBusiness(start,duration.total+p.extraDays,p);
  const earliest=addBusiness(ready,shippingDays,p);
- return {earliest:rollBusiness(p.notBefore>earliest?p.notBefore:earliest,p),ready,shippingDays,personalizationDays};
+ return {earliest:rollBusiness(p.notBefore>earliest?p.notBefore:earliest,p),ready,shippingDays,personalizationDays,preparationDays};
 }

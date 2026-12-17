@@ -1,7 +1,7 @@
 import {describe,it,expect} from "vitest";
-import {chileToday,deliveryEstimate,defaultPolicy,businessDay,validDate,formatCivil,destinations} from "./calendar";
+import {chileToday,deliveryEstimate,defaultPolicy,businessDay,validDate,formatCivil,destinations,durationBreakdown,productionDays} from "./calendar";
 describe("Plazos corporativos",()=>{
- const base={region:"RM",commune:"Santiago",quantity:10,stock:20,reorderDays:45,techniqueDays:5,policy:defaultPolicy,today:"2026-12-17"};
+ const base={region:"RM",commune:"Santiago",quantity:10,stock:20,reorderDays:45,techniqueDays:5,techniqueId:"laser",policy:defaultPolicy,today:"2026-12-17"};
  it("calcula fecha en Santiago sin desfase UTC",()=>expect(chileToday(new Date("2026-12-18T01:00:00Z"))).toBe("2026-12-17"));
  it("salta fines de semana y Navidad",()=>expect(deliveryEstimate(base)?.earliest).toBe("2026-12-29"));
  it("suma días por demanda",()=>expect(deliveryEstimate({...base,policy:{...defaultPolicy,extraDays:2}})?.earliest).toBe("2026-12-31"));
@@ -12,17 +12,42 @@ describe("Plazos corporativos",()=>{
 })
 
 describe("Personalización por volumen y demanda",()=>{
- const base={region:"RM",commune:"Santiago",quantity:10,stock:1000,reorderDays:45,techniqueDays:5,techniqueId:"laser",today:"2026-12-17",policy:{...defaultPolicy,techniqueVolumeDays:{laser:{"1":3,"100":8},bordado:{"100":12}},techniqueExtraDays:{laser:2}}};
- it("aplica diferentes días para 10 y 100 unidades",()=>{
-  expect(deliveryEstimate(base)?.personalizationDays).toBe(5);
-  expect(deliveryEstimate({...base,quantity:100})?.personalizationDays).toBe(10);
-  expect(deliveryEstimate({...base,quantity:100})!.earliest>deliveryEstimate(base)!.earliest).toBe(true);
+ const base={region:"RM",commune:"Santiago",quantity:10,stock:1000,reorderDays:45,techniqueDays:5,techniqueId:"laser",today:"2026-12-17",policy:defaultPolicy};
+ it.each([[10,6],[19,6],[20,8],[29,8],[30,10],[35,10],[49,10],[50,12],[99,12],[100,18],[199,18],[200,21],[499,21],[500,28]])("láser: %i unidades = %i días", (quantity,expected)=>{
+  expect(productionDays(defaultPolicy,"laser",quantity,5)).toBe(expected);
  });
- it("aplica plazos independientes para cada técnica",()=>expect(deliveryEstimate({...base,quantity:100,techniqueId:"bordado"})?.personalizationDays).toBe(12));
- it("usa el valor de Shopify si el tramo no está configurado",()=>expect(deliveryEstimate({...base,quantity:50})?.personalizationDays).toBe(7));
- it("respeta cero explícito y no suma demora de logo a productos en blanco",()=>{
-  expect(deliveryEstimate({...base,techniqueId:"sin_personalizacion"})?.personalizationDays).toBe(0);
-  expect(deliveryEstimate({...base,policy:{...defaultPolicy,techniqueVolumeDays:{laser:{"1":0}}}})?.personalizationDays).toBe(0);
+ it("suma base de otras técnicas al tramo",()=>expect(productionDays(defaultPolicy,"bordado",35,5)).toBe(17));
+ it("aplica solo extra de la técnica seleccionada",()=>{
+  const p={...defaultPolicy,techniqueExtraDays:{laser:2,bordado:5}};
+  expect(productionDays(p,"laser",35,5)).toBe(12);
+  expect(productionDays(p,"bordado",35,5)).toBe(22);
  });
- it("calcula producción con cantidad agregada sin alterar stock por variante",()=>expect(deliveryEstimate({...base,productionQuantity:100})?.personalizationDays).toBe(10));
+ it("usa Shopify si la base está vacía; tramo vacío suma cero",()=>{
+  const p={...defaultPolicy,techniqueOverrides:{},techniqueVolumeExtras:{laser:{"30":7}}};
+  expect(productionDays(p,"laser",35,5)).toBe(12);
+  expect(productionDays(p,"laser",50,5)).toBe(5);
+ });
+ it("respeta base y extra cero explícitos",()=>{
+  const p={...defaultPolicy,techniqueOverrides:{laser:0},techniqueVolumeExtras:{laser:{"10":0}}};
+  expect(productionDays(p,"laser",10,5)).toBe(0);
+ });
+ it("calcula cantidad agregada sin alterar stock por variante",()=>expect(deliveryEstimate({...base,productionQuantity:100})?.personalizationDays).toBe(18));
+ it("35 grabados: 3 + 7 + 2 despacho; no suma preparación en blanco",()=>{
+  const result=deliveryEstimate({...base,quantity:35,policy:{...defaultPolicy,rmDays:2}})!;
+  expect(result.personalizationDays).toBe(10);
+  expect(result.preparationDays).toBe(0);
+  expect(result.ready).toBe("2027-01-04");
+  expect(result.earliest).toBe("2027-01-06");
+ });
+ it.each([[10,2],[50,2],[51,4],[100,4],[101,6],[200,6],[201,8],[500,8]])("sin logo: %i unidades = %i días", (quantity,expected)=>{
+  const p={...defaultPolicy,techniqueExtraDays:{laser:99}};
+  expect(durationBreakdown(p,"sin_personalizacion",quantity,99).total).toBe(expected);
+  const result=deliveryEstimate({...base,quantity,techniqueId:"sin_personalizacion",policy:p})!;
+  expect(result.preparationDays).toBe(expected);
+  expect(result.personalizationDays).toBe(0);
+ });
+ it("sin logo suma extra general y despacho sin duplicar base",()=>{
+  const p={...defaultPolicy,rmDays:2,extraDays:1};
+  expect(deliveryEstimate({...base,techniqueId:"sin_personalizacion",quantity:51,policy:p})?.earliest).toBe("2026-12-29");
+ });
 });

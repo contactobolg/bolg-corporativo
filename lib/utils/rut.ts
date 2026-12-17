@@ -37,3 +37,14 @@ export function formatRut(rut: string): string {
   const withDots = body.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `${withDots}-${dv}`;
 }
+
+/** Mientras se escribe, formatea al completar 9 caracteres (RUT usual de
+ * empresa); al salir del campo también formatea RUT de 7 dígitos + DV.
+ * No recorta números largos: la validación de formato los rechazará. */
+export function formatRutInput(value: string, finished = false): string {
+  const clean = normalize(value);
+  if (!/^\d{7,8}[0-9K]$/.test(clean)) return clean;
+  return clean.length === 9 || finished || clean.endsWith("K")
+    ? formatRut(clean)
+    : clean;
+}

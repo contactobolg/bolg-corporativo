@@ -1,5 +1,6 @@
 "use server";
 
+import { formatRut } from "@/lib/utils/rut";
 import { PREVIEW_ONLY } from "@/lib/preview-mode";
 import { render } from "@react-email/render";
 import {getPolicy} from "@/lib/delivery/settings";
@@ -93,7 +94,8 @@ const SubmitSchema = z.object({
     .max(120),
   rut: z
     .string()
-    .regex(RUT_REGEX, "Formato RUT inválido (ej: 76.123.456-7)"),
+    .regex(RUT_REGEX, "Formato RUT inválido (ej: 76.123.456-7)")
+    .transform(formatRut),
   contactName: z.string().min(2, "Ingresa tu nombre").max(80),
   contactEmail: z.string().email("Email inválido"),
   contactPhone: z

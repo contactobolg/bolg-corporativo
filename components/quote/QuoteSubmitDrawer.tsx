@@ -9,6 +9,7 @@ import {
 } from "@/lib/quote/submit-action";
 import { clearCart, type CartLine } from "@/lib/quote/storage";
 import { cn } from "@/lib/utils/cn";
+import { formatRutInput } from "@/lib/utils/rut";
 
 /**
  * Drawer de envío de cotización formal.
@@ -268,6 +269,10 @@ function Field({
         placeholder={placeholder}
         required={required}
         autoComplete={autoComplete}
+        onChange={name==="rut" ? e=>{const field=e.currentTarget;const next=formatRutInput(field.value);if(field.value!==next)field.value=next;} : undefined}
+        onBlur={name==="rut" ? e=>{e.currentTarget.value=formatRutInput(e.currentTarget.value,true);} : undefined}
+        autoCapitalize={name==="rut" ? "characters" : undefined}
+        spellCheck={name==="rut" ? false : undefined}
         aria-invalid={Boolean(error)}
         className={cn(
           "mt-2 block w-full border-b bg-transparent py-2 font-bolg-body text-sm normal-case tracking-normal text-bolg-text placeholder:text-bolg-text/30 focus:outline-none",

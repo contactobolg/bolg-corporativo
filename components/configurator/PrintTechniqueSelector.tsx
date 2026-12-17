@@ -16,6 +16,7 @@ type Props = {
   onChange: (techniqueId: string) => void;
   /** ID de la zona seleccionada para filtrar técnicas compatibles. */
   availableForAreaId: string;
+  productionDaysFor?: (technique:PrintTechnique)=>number;
 };
 
 export function PrintTechniqueSelector({
@@ -23,6 +24,7 @@ export function PrintTechniqueSelector({
   selectedId,
   onChange,
   availableForAreaId,
+  productionDaysFor,
 }: Props) {
   const compatible = techniques.filter((t) =>
     t.availableAreaIds.includes(availableForAreaId),
@@ -49,6 +51,7 @@ export function PrintTechniqueSelector({
 
       <div className="mt-3 space-y-2">
         {compatible.map((t) => {
+          const effectiveDays=productionDaysFor?.(t)??t.extraLeadDays;
           const isActive = t.id === selectedId;
           const isNoPersonalization = t.id === NO_PERSONALIZATION_TECHNIQUE_ID;
           return (
@@ -90,8 +93,8 @@ export function PrintTechniqueSelector({
                       {t.setupFee > 0 && (
                         <span>Setup {formatCLP(t.setupFee)}</span>
                       )}
-                      {t.extraLeadDays > 0 && (
-                        <span>+{t.extraLeadDays}d producción</span>
+                      {effectiveDays > 0 && (
+                        <span>+{effectiveDays}d producción</span>
                       )}
                       {t.extraPositionPrice > 0 && (
                         <span>

@@ -18,9 +18,11 @@ export function DateSelector({
   value,
   onChange,
   min,
+  disabled=false,
 }: {
   value: string;
   min?: string;
+  disabled?:boolean;
   onChange: (iso: string) => void;
 }) {
   const dateId = useId();
@@ -32,15 +34,16 @@ export function DateSelector({
         htmlFor={dateId}
         className="text-xs uppercase tracking-[0.2em] text-bolg-text/60"
       >
-        ¿Para qué fecha necesitas el producto?
+        ¿Para qué fecha necesitas los productos?
       </label>
       <input
         id={dateId}
         type="date"
         min={min ?? todayIso}
+        disabled={disabled}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-3 block h-12 w-full rounded-bolg-input border border-bolg-border bg-bolg-bg px-4 font-bolg-body text-base normal-case tracking-normal text-bolg-text outline-none focus:border-bolg-text"
+        className="mt-2 block h-11 w-full rounded-bolg-input border border-bolg-border bg-bolg-bg px-4 font-bolg-body text-base normal-case tracking-normal text-bolg-text outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-300 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400" 
       />
     </div>
   );

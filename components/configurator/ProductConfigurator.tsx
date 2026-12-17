@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import type { CorporateProduct } from "@/lib/shopify/types";
 import { NO_PERSONALIZATION_TECHNIQUE_ID } from "@/lib/shopify/types";
 import { calculateLinePricing } from "@/lib/quote/pricing";
-import { deliveryEstimate, validDate, regions, destinations, formatCivil, type DeliveryPolicy } from "@/lib/delivery/calendar";
+import { deliveryEstimate, validDate, regions, destinations, formatCivil, formatCivilWeekday, productionDays, type DeliveryPolicy } from "@/lib/delivery/calendar";
 import { VariantSelector } from "./VariantSelector";
 import { PrintAreaSelector } from "./PrintAreaSelector";
 import { PrintTechniqueSelector } from "./PrintTechniqueSelector";
@@ -174,6 +174,7 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
             selectedId={activeTechnique.id}
             onChange={setTechniqueId}
             availableForAreaId={areaId}
+            productionDaysFor={(t)=>productionDays(deliveryPolicy,t.id,quantity,t.extraLeadDays)}
           />
         )}
 
@@ -195,15 +196,35 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
           />
         )}
 
-        <div className="space-y-3">
-          <p className="text-xs uppercase tracking-[0.2em] text-bolg-text/60">Destino del despacho</p>
-          <select aria-label="Región" className="block h-12 w-full rounded-bolg-input border border-bolg-border bg-bolg-bg px-4 font-bolg-body text-base normal-case tracking-normal text-bolg-text outline-none focus:border-bolg-text" value={region} onChange={e=>{setRegion(e.target.value);setCommune("");}}><option value="">Selecciona región</option>{Object.entries(regions).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>
-          <select aria-label="Comuna" className="block h-12 w-full rounded-bolg-input border border-bolg-border bg-bolg-bg px-4 font-bolg-body text-base normal-case tracking-normal text-bolg-text outline-none focus:border-bolg-text" value={commune} disabled={!region} onChange={e=>setCommune(e.target.value)}><option value="">Selecciona comuna</option>{(destinations[region]??[]).slice().sort((a,b)=>a.name.localeCompare(b.name,"es")).map(c=><option key={c.name}>{c.name}</option>)}</select>
-          {estimate && <><p className="text-sm">Primera entrega estimada: <strong>{formatCivil(estimate.earliest)}</strong></p><p className="text-xs">Plazo sujeto a confirmación del pedido, diseño y disponibilidad.</p>
-          <label className="flex gap-2 text-sm"><input type="checkbox" checked={flexible} onChange={e=>setFlexible(e.target.checked)}/> No tengo una fecha fija; quiero la más cercana</label>
-          {!flexible && <DateSelector value={requiredDate} onChange={setRequiredDate} min={estimate.earliest}/>}
-          {!flexible && requiredDate && !dateValid && <p role="alert" className="text-sm text-bolg-error">Elige una fecha desde {formatCivil(estimate.earliest)}.</p>}</>}
-        </div>
+        <section aria-labelledby="delivery-heading" className="space-y-4">
+          <h4 id="delivery-heading" className="text-xs uppercase tracking-[0.2em] text-bolg-text/60">Datos de despacho</h4>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {([
+              {label:"Región",value:region,disabled:false,options:Object.entries(regions).map(([id,name])=>({id,name})),onChange:(v:string)=>{setRegion(v);setCommune("");}},
+              {label:"Comuna",value:commune,disabled:!region,options:(destinations[region]??[]).slice().sort((a,b)=>a.name.localeCompare(b.name,"es")).map(c=>({id:c.name,name:c.name})),onChange:setCommune},
+            ]).map(field=><label key={field.label} className="block min-w-0 text-xs text-bolg-text/60">
+              {field.label}
+              <div className="relative mt-1">
+                <select aria-label={field.label} value={field.value} disabled={field.disabled} onChange={e=>field.onChange(e.target.value)}
+                  className="block h-11 w-full appearance-none truncate rounded-bolg-input border border-neutral-200 bg-neutral-50 px-3 pr-9 font-bolg-body text-sm normal-case tracking-normal text-bolg-text outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-300 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400">
+                  <option value="">Selecciona {field.label.toLowerCase()}</option>
+                  {field.options.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}
+                </select>
+                <svg aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </div>
+            </label>)}
+          </div>
+          {estimate && <div className="space-y-4">
+            <div className="rounded-bolg-input border border-neutral-200 bg-neutral-50 px-4 py-3" aria-live="polite">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-bolg-text/55">Primera entrega estimada*</p>
+              <p className="mt-1 font-bolg-heading text-lg font-medium tracking-normal">{formatCivilWeekday(estimate.earliest)}</p>
+            </div>
+            <DateSelector value={flexible?"":requiredDate} onChange={setRequiredDate} min={estimate.earliest} disabled={flexible}/>
+            {!flexible && requiredDate && !dateValid && <p role="alert" className="text-xs text-red-700">La fecha seleccionada ya no está disponible. Elige una fecha desde {formatCivil(estimate.earliest)}.</p>}
+            <label className="flex items-start gap-2 text-sm leading-snug tracking-normal text-bolg-text/80"><input type="checkbox" className="mt-0.5 accent-neutral-800" checked={flexible} onChange={e=>setFlexible(e.target.checked)}/> No tengo una fecha fija, prefiero la entrega más cercana.</label>
+            <p className="text-[11px] leading-relaxed tracking-normal text-neutral-500">* Plazo sujeto a confirmación del pedido, diseño y disponibilidad.</p>
+          </div>}
+        </section>
 
         {/* Contexto al final: no afecta pricing ni stock. */}
         <OccasionSelector value={occasion} onChange={setOccasion} />

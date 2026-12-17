@@ -3,7 +3,7 @@ import {PREVIEW_ONLY} from "@/lib/preview-mode";
 import {z} from "zod";
 import {defaultPolicy,validDate,type DeliveryPolicy} from "./calendar";
 const days=z.number().int().min(0).max(365);
-export const policySchema=z.object({preparationDays:days.min(1),extraDays:days,rmDays:days.min(1),peripheryDays:days.min(1),regionalExtraDays:days,notBefore:z.string().refine(x=>!x||validDate(x)),closedDates:z.array(z.string().refine(validDate)).max(365),techniqueOverrides:z.record(z.string(),days).optional()});
+export const policySchema=z.object({preparationDays:days.min(1),extraDays:days,rmDays:days.min(1),peripheryDays:days.min(1),regionalExtraDays:days,notBefore:z.string().refine(x=>!x||validDate(x)),closedDates:z.array(z.string().refine(validDate)).max(365),techniqueOverrides:z.record(z.string(),days).optional(),techniqueVolumeDays:z.record(z.string(),z.record(z.string(),days)).optional(),techniqueExtraDays:z.record(z.string(),days).optional()});
 const key=PREVIEW_ONLY?"corporativo:preview:mejoras-corporativo-v2:delivery-policy:v1":"corporativo:delivery-policy:v1";
 async function command(args:unknown[]){
  const url=process.env.KV_REST_API_URL,token=process.env.KV_REST_API_TOKEN;

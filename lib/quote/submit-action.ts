@@ -204,7 +204,8 @@ export async function submitQuoteAction(
       if(technique.id!==NO_PERSONALIZATION_TECHNIQUE_ID && (line.designMode==="none" || (line.designMode==="custom" && (!line.design||!line.logoDataUrl||!line.mockupDataUrl?.startsWith("data:image/png;base64,")))))throw new Error("Falta información del mockup. Configura el producto nuevamente.");
       const stock=await getInventoryLevel(line.variantId);
       const totalQuantity=data.lines.filter(l=>l.variantId===line.variantId).reduce((sum,l)=>sum+l.quantity,0);
-      const estimate=deliveryEstimate({region:line.delivery.region,commune:line.delivery.commune,quantity:totalQuantity,stock:stock.availableForCorporate,reorderDays:product.leadTimeDaysReorder,techniqueDays:technique.extraLeadDays,techniqueId:technique.id,policy});
+      const productionQuantity=data.lines.filter(l=>l.techniqueId===line.techniqueId).reduce((sum,l)=>sum+l.quantity,0);
+      const estimate=deliveryEstimate({productionQuantity,region:line.delivery.region,commune:line.delivery.commune,quantity:totalQuantity,stock:stock.availableForCorporate,reorderDays:product.leadTimeDaysReorder,techniqueDays:technique.extraLeadDays,techniqueId:technique.id,policy});
       if(!estimate||(!line.delivery.flexible && (!validDate(line.requiredDate)||line.requiredDate<estimate.earliest)))throw new Error("El destino o la fecha ya no están disponibles. Vuelve a configurar el producto.");
       line.delivery.minimumDeliveryDate=estimate.earliest;
       if(line.delivery.flexible)line.requiredDate="";

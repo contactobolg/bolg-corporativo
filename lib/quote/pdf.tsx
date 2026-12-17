@@ -1,3 +1,4 @@
+import {formatCivil,regions} from "@/lib/delivery/calendar";
 import {
   Document,
   Page,
@@ -271,6 +272,7 @@ export type QuotePDFInput = {
 
 function formatDateLong(d: Date): string {
   return new Intl.DateTimeFormat("es-CL", {
+    timeZone: "America/Santiago",
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -363,8 +365,10 @@ export function QuotePDF({
                         : `Técnica: ${line.techniqueLabel} · Zona: ${line.areaLabel}`}
                     </Text>
                     <Text style={styles.productMeta}>
-                      Fecha objetivo: {formatDateLong(new Date(line.requiredDate))}
+                      Fecha requerida: {formatCivil(line.requiredDate)}
                     </Text>
+                    {line.delivery && <Text style={styles.productMeta}>Primera entrega estimada: {formatCivil(line.delivery.minimumDeliveryDate)} · {line.delivery.commune}, {regions[line.delivery.region]}</Text>}
+                    {line.designMode && <Text style={styles.productMeta}>Diseño: {line.designMode==="assistance"?"Solicita asesoría":line.designMode==="custom"?"Definido por cliente":"Sin personalización"}{line.design ? " · "+(line.design.widthCm?.toFixed(1)??"?")+" × "+(line.design.heightCm?.toFixed(1)??"?")+" cm (estimado)" : ""}</Text>}
                   </View>
                 </View>
                 <Text style={styles.cellQty}>{line.quantity}</Text>

@@ -15,6 +15,10 @@ type Props = {
   area: PrintArea | null;
   quantity: number;
   requiredDate: string;
+  delivery: import("@/lib/quote/storage").Delivery;
+  designMode: "none"|"assistance"|"custom";
+  getDesign:()=>import("@/lib/quote/storage").Design|null;
+  valid:boolean;
   occasion: string | null;
   pricing: LinePricing | null;
   /** Logo del cliente (base64 + metadata). Null si no subió logo. */
@@ -32,7 +36,7 @@ export function AddToQuoteButton({
   technique,
   area,
   quantity,
-  requiredDate,
+  requiredDate, delivery, designMode, getDesign, valid,
   occasion,
   pricing,
   logo,
@@ -40,7 +44,9 @@ export function AddToQuoteButton({
 }: Props) {
   const [state, setState] = useState<State>("idle");
 
+  const [error,setError]=useState("");
   const disabled =
+    !valid ||
     !variant ||
     !technique ||
     !area ||
@@ -51,13 +57,17 @@ export function AddToQuoteButton({
   const handle = () => {
     if (disabled || !variant || !technique || !area || !pricing) return;
     setState("adding");
+    setError("");
     try {
       // Capturamos el mockup AHORA (con la posición/tamaño del logo que el
       // cliente eligió en este momento). Si después cambia la config y agrega
       // otra línea, esa segunda línea tendrá su propio mockup.
       const mockupDataUrl = logo ? captureMockup() : null;
 
+      const design=getDesign();
+      if (designMode==="custom" && (!mockupDataUrl || !design)) throw new Error("No pudimos capturar el mockup. Espera a que carguen las imágenes o selecciona asesoría.");
       addLine({
+        delivery, designMode, design,
         productId: product.id,
         productHandle: product.handle,
         productTitle: product.title,
@@ -83,7 +93,7 @@ export function AddToQuoteButton({
       // cliente pueda agregar el mismo producto con otra config si quiere.
       setTimeout(() => setState("idle"), 2500);
     } catch (err) {
-      console.error("[AddToQuoteButton] error:", err);
+      setError(err instanceof Error?err.message:"No pudimos guardar la línea.");
       setState("idle");
     }
   };
@@ -113,6 +123,7 @@ export function AddToQuoteButton({
   }
 
   return (
+    <div>{error && <p role="alert" className="mb-2 text-sm text-bolg-error">{error}</p>}
     <button
       type="button"
       onClick={handle}
@@ -127,6 +138,6 @@ export function AddToQuoteButton({
           {formatCLP(pricing.totalGross)}
         </span>
       )}
-    </button>
+    </button></div>
   );
 }

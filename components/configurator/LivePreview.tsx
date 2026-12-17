@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils/cn";
  */
 export type LivePreviewHandle = {
   captureMockup: () => string | null;
+  getDesign: () => import("@/lib/quote/storage").Design | null;
 };
 
 type Props = {
@@ -67,13 +68,21 @@ function useHtmlImage(src: string | null): HTMLImageElement | null {
     }
     const el = new window.Image();
     el.crossOrigin = "anonymous";
-    el.onload = () => setImg(el);
+    el.onload = () => {el.dataset.source=src;setImg(el);};
+    el.onerror = () => {
+      // Next Image same-origin fallback for configured Shopify CDN only.
+      if(src.startsWith("https://cdn.shopify.com/") && !el.dataset.retried){
+        el.dataset.retried="1";
+        el.src="/_next/image?url="+encodeURIComponent(src)+"&w=1080&q=75";
+      }
+    };
     el.src = src;
     return () => {
       el.onload = null;
+      el.onerror = null;
     };
   }, [src]);
-  return src && img?.getAttribute("src") === src ? img : null;
+  return src && img?.dataset.source === src ? img : null;
 }
 
 function initialLogoBox(logoImg: HTMLImageElement): LogoBox {
@@ -194,6 +203,7 @@ export const LivePreview = forwardRef<LivePreviewHandle, Props>(
   useImperativeHandle(
     ref,
     () => ({
+      getDesign() { return logoBox ? {...logoBox,widthCm:area?.pxPerCm ? logoBox.width/area.pxPerCm : null,heightCm:area?.pxPerCm ? logoBox.height/area.pxPerCm : null,imageUrl:activeImageUrl}:null; },
       captureMockup() {
         if (!productImg || !logoImg || !logoBox) return null;
         try {
@@ -215,14 +225,14 @@ export const LivePreview = forwardRef<LivePreviewHandle, Props>(
           // dibujamos centrado en 0,0
           ctx.save();
           ctx.translate(
-            logoBox.x + logoBox.width / 2,
-            logoBox.y + logoBox.height / 2,
+            logoBox.x,
+            logoBox.y,
           );
           ctx.rotate((logoBox.rotation * Math.PI) / 180);
           ctx.drawImage(
             logoImg,
-            -logoBox.width / 2,
-            -logoBox.height / 2,
+            0,
+            0,
             logoBox.width,
             logoBox.height,
           );
@@ -237,7 +247,7 @@ export const LivePreview = forwardRef<LivePreviewHandle, Props>(
         }
       },
     }),
-    [productImg, logoImg, logoBox],
+    [productImg, logoImg, logoBox, area, activeImageUrl],
   );
 
   return (

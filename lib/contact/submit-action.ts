@@ -1,5 +1,6 @@
 "use server";
 
+import { PREVIEW_ONLY } from "@/lib/preview-mode";
 import { z } from "zod";
 import { Resend } from "resend";
 import { ContactInquiry } from "@/emails/ContactInquiry";
@@ -71,11 +72,8 @@ export async function submitContactAction(
   const data = parsed.data;
   const submittedAt = new Date();
 
-  if (!RESEND_API_KEY) {
-    console.warn(
-      `[submitContactAction] DRY-RUN — sin RESEND_API_KEY. ` +
-        `Mensaje de ${data.name} <${data.email}>: "${data.message.slice(0, 80)}..."`,
-    );
+  if (PREVIEW_ONLY || !RESEND_API_KEY) {
+    console.info("[submitContactAction] Preview: mensaje no enviado.");
     return { ok: true, dryRun: true };
   }
 

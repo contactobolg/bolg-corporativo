@@ -1,0 +1,1470 @@
+{
+  "AI": [
+    {
+      "name": "Aysén",
+      "days": 5
+    },
+    {
+      "name": "Chile Chico",
+      "days": 13
+    },
+    {
+      "name": "Cisnes",
+      "days": 15
+    },
+    {
+      "name": "Cochrane",
+      "days": 13
+    },
+    {
+      "name": "Coyhaique",
+      "days": 10
+    },
+    {
+      "name": "Guaitecas",
+      "days": 15
+    },
+    {
+      "name": "Lago Verde",
+      "days": 15
+    },
+    {
+      "name": "O'Higgins",
+      "days": 12
+    },
+    {
+      "name": "Río Ibáñez",
+      "days": 15
+    },
+    {
+      "name": "Tortel",
+      "days": 15
+    }
+  ],
+  "AN": [
+    {
+      "name": "Antofagasta",
+      "days": 2
+    },
+    {
+      "name": "Calama",
+      "days": 2
+    },
+    {
+      "name": "María Elena",
+      "days": 4
+    },
+    {
+      "name": "Mejillones",
+      "days": 4
+    },
+    {
+      "name": "Ollagüe",
+      "days": 8
+    },
+    {
+      "name": "San Pedro de Atacama",
+      "days": 4
+    },
+    {
+      "name": "Sierra Gorda",
+      "days": 8
+    },
+    {
+      "name": "Taltal",
+      "days": 3
+    },
+    {
+      "name": "Tocopilla",
+      "days": 2
+    }
+  ],
+  "AP": [
+    {
+      "name": "Arica",
+      "days": 3
+    },
+    {
+      "name": "Camarones",
+      "days": 7
+    },
+    {
+      "name": "General Lagos",
+      "days": 7
+    },
+    {
+      "name": "Putre",
+      "days": 7
+    }
+  ],
+  "AR": [
+    {
+      "name": "Angol",
+      "days": 3
+    },
+    {
+      "name": "Carahue",
+      "days": 3
+    },
+    {
+      "name": "Cholchol",
+      "days": 2
+    },
+    {
+      "name": "Collipulli",
+      "days": 3
+    },
+    {
+      "name": "Cunco",
+      "days": 3
+    },
+    {
+      "name": "Curacautín",
+      "days": 3
+    },
+    {
+      "name": "Curarrehue",
+      "days": 3
+    },
+    {
+      "name": "Ercilla",
+      "days": 4
+    },
+    {
+      "name": "Freire",
+      "days": 3
+    },
+    {
+      "name": "Galvarino",
+      "days": 4
+    },
+    {
+      "name": "Gorbea",
+      "days": 3
+    },
+    {
+      "name": "Lautaro",
+      "days": 7
+    },
+    {
+      "name": "Loncoche",
+      "days": 3
+    },
+    {
+      "name": "Lonquimay",
+      "days": 4
+    },
+    {
+      "name": "Los Sauces",
+      "days": 6
+    },
+    {
+      "name": "Lumaco",
+      "days": 3
+    },
+    {
+      "name": "Melipeuco",
+      "days": 3
+    },
+    {
+      "name": "Nueva Imperial",
+      "days": 3
+    },
+    {
+      "name": "Padre las Casas",
+      "days": 1
+    },
+    {
+      "name": "Perquenco",
+      "days": 7
+    },
+    {
+      "name": "Pitrufquén",
+      "days": 3
+    },
+    {
+      "name": "Pucón",
+      "days": 3
+    },
+    {
+      "name": "Purén",
+      "days": 4
+    },
+    {
+      "name": "Renaico",
+      "days": 3
+    },
+    {
+      "name": "Saavedra",
+      "days": 3
+    },
+    {
+      "name": "Temuco",
+      "days": 1
+    },
+    {
+      "name": "Teodoro Schmidt",
+      "days": 3
+    },
+    {
+      "name": "Toltén",
+      "days": 6
+    },
+    {
+      "name": "Traiguén",
+      "days": 3
+    },
+    {
+      "name": "Victoria",
+      "days": 3
+    },
+    {
+      "name": "Vilcún",
+      "days": 7
+    },
+    {
+      "name": "Villarrica",
+      "days": 3
+    }
+  ],
+  "AT": [
+    {
+      "name": "Alto del Carmen",
+      "days": 4
+    },
+    {
+      "name": "Caldera",
+      "days": 3
+    },
+    {
+      "name": "Chañaral",
+      "days": 3
+    },
+    {
+      "name": "Copiapó",
+      "days": 1
+    },
+    {
+      "name": "Diego de Almagro",
+      "days": 4
+    },
+    {
+      "name": "Freirina",
+      "days": 4
+    },
+    {
+      "name": "Huasco",
+      "days": 3
+    },
+    {
+      "name": "Tierra Amarilla",
+      "days": 4
+    },
+    {
+      "name": "Vallenar",
+      "days": 1
+    }
+  ],
+  "BI": [
+    {
+      "name": "Alto Biobío",
+      "days": 6
+    },
+    {
+      "name": "Antuco",
+      "days": 6
+    },
+    {
+      "name": "Arauco",
+      "days": 3
+    },
+    {
+      "name": "Cabrero",
+      "days": 3
+    },
+    {
+      "name": "Cañete",
+      "days": 3
+    },
+    {
+      "name": "Chiguayante",
+      "days": 1
+    },
+    {
+      "name": "Concepción",
+      "days": 1
+    },
+    {
+      "name": "Contulmo",
+      "days": 4
+    },
+    {
+      "name": "Coronel",
+      "days": 3
+    },
+    {
+      "name": "Curanilahue",
+      "days": 3
+    },
+    {
+      "name": "Florida",
+      "days": 3
+    },
+    {
+      "name": "Hualpén",
+      "days": 2
+    },
+    {
+      "name": "Hualqui",
+      "days": 2
+    },
+    {
+      "name": "Laja",
+      "days": 7
+    },
+    {
+      "name": "Lebu",
+      "days": 3
+    },
+    {
+      "name": "Los Álamos",
+      "days": 3
+    },
+    {
+      "name": "Los Ángeles",
+      "days": 1
+    },
+    {
+      "name": "Lota",
+      "days": 3
+    },
+    {
+      "name": "Mulchén",
+      "days": 3
+    },
+    {
+      "name": "Nacimiento",
+      "days": 3
+    },
+    {
+      "name": "Negrete",
+      "days": 3
+    },
+    {
+      "name": "Penco",
+      "days": 3
+    },
+    {
+      "name": "Quilaco",
+      "days": 6
+    },
+    {
+      "name": "Quilleco",
+      "days": 6
+    },
+    {
+      "name": "San Pedro de la Paz",
+      "days": 1
+    },
+    {
+      "name": "San Rosendo",
+      "days": 4
+    },
+    {
+      "name": "Santa Bárbara",
+      "days": 3
+    },
+    {
+      "name": "Santa Juana",
+      "days": 3
+    },
+    {
+      "name": "Talcahuano",
+      "days": 1
+    },
+    {
+      "name": "Tirúa",
+      "days": 4
+    },
+    {
+      "name": "Tomé",
+      "days": 3
+    },
+    {
+      "name": "Tucapel",
+      "days": 3
+    },
+    {
+      "name": "Yumbel",
+      "days": 3
+    }
+  ],
+  "CO": [
+    {
+      "name": "Andacollo",
+      "days": 7
+    },
+    {
+      "name": "Canela",
+      "days": 6
+    },
+    {
+      "name": "Combarbalá",
+      "days": 7
+    },
+    {
+      "name": "Coquimbo",
+      "days": 1
+    },
+    {
+      "name": "Illapel",
+      "days": 3
+    },
+    {
+      "name": "La Higuera",
+      "days": 6
+    },
+    {
+      "name": "La Serena",
+      "days": 1
+    },
+    {
+      "name": "Los Vilos",
+      "days": 1
+    },
+    {
+      "name": "Monte Patria",
+      "days": 5
+    },
+    {
+      "name": "Ovalle",
+      "days": 1
+    },
+    {
+      "name": "Paiguano",
+      "days": 6
+    },
+    {
+      "name": "Punitaqui",
+      "days": 7
+    },
+    {
+      "name": "Río Hurtado",
+      "days": 6
+    },
+    {
+      "name": "Salamanca",
+      "days": 2
+    },
+    {
+      "name": "Vicuña",
+      "days": 1
+    }
+  ],
+  "LI": [
+    {
+      "name": "Chimbarongo",
+      "days": 3
+    },
+    {
+      "name": "Chépica",
+      "days": 3
+    },
+    {
+      "name": "Codegua",
+      "days": 3
+    },
+    {
+      "name": "Coinco",
+      "days": 3
+    },
+    {
+      "name": "Coltauco",
+      "days": 3
+    },
+    {
+      "name": "Doñihue",
+      "days": 3
+    },
+    {
+      "name": "Graneros",
+      "days": 1
+    },
+    {
+      "name": "La Estrella",
+      "days": 6
+    },
+    {
+      "name": "Las Cabras",
+      "days": 3
+    },
+    {
+      "name": "Litueche",
+      "days": 4
+    },
+    {
+      "name": "Lolol",
+      "days": 6
+    },
+    {
+      "name": "Machalí",
+      "days": 1
+    },
+    {
+      "name": "Malloa",
+      "days": 3
+    },
+    {
+      "name": "Marchihue",
+      "days": 3
+    },
+    {
+      "name": "Mostazal",
+      "days": 3
+    },
+    {
+      "name": "Nancagua",
+      "days": 3
+    },
+    {
+      "name": "Navidad",
+      "days": 6
+    },
+    {
+      "name": "Olivar",
+      "days": 3
+    },
+    {
+      "name": "Palmilla",
+      "days": 3
+    },
+    {
+      "name": "Paredones",
+      "days": 6
+    },
+    {
+      "name": "Peralillo",
+      "days": 3
+    },
+    {
+      "name": "Peumo",
+      "days": 3
+    },
+    {
+      "name": "Pichidegua",
+      "days": 3
+    },
+    {
+      "name": "Pichilemu",
+      "days": 4
+    },
+    {
+      "name": "Placilla",
+      "days": 3
+    },
+    {
+      "name": "Pumanque",
+      "days": 6
+    },
+    {
+      "name": "Quinta de Tilcoco",
+      "days": 3
+    },
+    {
+      "name": "Rancagua",
+      "days": 1
+    },
+    {
+      "name": "Rengo",
+      "days": 1
+    },
+    {
+      "name": "Requínoa",
+      "days": 3
+    },
+    {
+      "name": "San Fernando",
+      "days": 1
+    },
+    {
+      "name": "San Vicente",
+      "days": 1
+    },
+    {
+      "name": "Santa Cruz",
+      "days": 3
+    }
+  ],
+  "LL": [
+    {
+      "name": "Ancud",
+      "days": 3
+    },
+    {
+      "name": "Calbuco",
+      "days": 3
+    },
+    {
+      "name": "Castro",
+      "days": 3
+    },
+    {
+      "name": "Chaitén",
+      "days": 6
+    },
+    {
+      "name": "Chonchi",
+      "days": 6
+    },
+    {
+      "name": "Cochamó",
+      "days": 6
+    },
+    {
+      "name": "Curaco de Vélez",
+      "days": 6
+    },
+    {
+      "name": "Dalcahue",
+      "days": 6
+    },
+    {
+      "name": "Fresia",
+      "days": 3
+    },
+    {
+      "name": "Frutillar",
+      "days": 2
+    },
+    {
+      "name": "Futaleufú",
+      "days": 6
+    },
+    {
+      "name": "Hualaihué",
+      "days": 6
+    },
+    {
+      "name": "Llanquihue",
+      "days": 4
+    },
+    {
+      "name": "Los Muermos",
+      "days": 3
+    },
+    {
+      "name": "Maullín",
+      "days": 3
+    },
+    {
+      "name": "Osorno",
+      "days": 1
+    },
+    {
+      "name": "Palena",
+      "days": 6
+    },
+    {
+      "name": "Puerto Montt",
+      "days": 1
+    },
+    {
+      "name": "Puerto Octay",
+      "days": 3
+    },
+    {
+      "name": "Puerto Varas",
+      "days": 2
+    },
+    {
+      "name": "Puqueldón",
+      "days": 7
+    },
+    {
+      "name": "Purranque",
+      "days": 3
+    },
+    {
+      "name": "Puyehue",
+      "days": 3
+    },
+    {
+      "name": "Queilén",
+      "days": 7
+    },
+    {
+      "name": "Quellón",
+      "days": 5
+    },
+    {
+      "name": "Quemchi",
+      "days": 6
+    },
+    {
+      "name": "Quinchao",
+      "days": 6
+    },
+    {
+      "name": "Río Negro",
+      "days": 4
+    },
+    {
+      "name": "San Juan de la Costa",
+      "days": 6
+    },
+    {
+      "name": "San Pablo",
+      "days": 2
+    }
+  ],
+  "LR": [
+    {
+      "name": "Corral",
+      "days": 6
+    },
+    {
+      "name": "Futrono",
+      "days": 3
+    },
+    {
+      "name": "La Unión",
+      "days": 3
+    },
+    {
+      "name": "Lago Ranco",
+      "days": 3
+    },
+    {
+      "name": "Lanco",
+      "days": 3
+    },
+    {
+      "name": "Los Lagos",
+      "days": 3
+    },
+    {
+      "name": "Mariquina",
+      "days": 3
+    },
+    {
+      "name": "Máfil",
+      "days": 3
+    },
+    {
+      "name": "Paillaco",
+      "days": 3
+    },
+    {
+      "name": "Panguipulli",
+      "days": 3
+    },
+    {
+      "name": "Río Bueno",
+      "days": 3
+    },
+    {
+      "name": "Valdivia",
+      "days": 1
+    }
+  ],
+  "MA": [
+    {
+      "name": "Antártica",
+      "days": 15
+    },
+    {
+      "name": "Cabo de Hornos",
+      "days": 15
+    },
+    {
+      "name": "Laguna Blanca",
+      "days": 20
+    },
+    {
+      "name": "Natales",
+      "days": 15
+    },
+    {
+      "name": "Porvenir",
+      "days": 18
+    },
+    {
+      "name": "Primavera",
+      "days": 15
+    },
+    {
+      "name": "Punta Arenas",
+      "days": 10
+    },
+    {
+      "name": "Río Verde",
+      "days": 20
+    },
+    {
+      "name": "San Gregorio",
+      "days": 7
+    },
+    {
+      "name": "Timaukel",
+      "days": 20
+    },
+    {
+      "name": "Torres del Paine",
+      "days": 20
+    }
+  ],
+  "ML": [
+    {
+      "name": "Cauquenes",
+      "days": 3
+    },
+    {
+      "name": "Chanco",
+      "days": 4
+    },
+    {
+      "name": "Colbún",
+      "days": 3
+    },
+    {
+      "name": "Constitución",
+      "days": 3
+    },
+    {
+      "name": "Curepto",
+      "days": 3
+    },
+    {
+      "name": "Curicó",
+      "days": 1
+    },
+    {
+      "name": "Empedrado",
+      "days": 6
+    },
+    {
+      "name": "Hualañé",
+      "days": 3
+    },
+    {
+      "name": "Licantén",
+      "days": 3
+    },
+    {
+      "name": "Linares",
+      "days": 3
+    },
+    {
+      "name": "Longaví",
+      "days": 3
+    },
+    {
+      "name": "Maule",
+      "days": 2
+    },
+    {
+      "name": "Molina",
+      "days": 2
+    },
+    {
+      "name": "Parral",
+      "days": 4
+    },
+    {
+      "name": "Pelarco",
+      "days": 6
+    },
+    {
+      "name": "Pelluhue",
+      "days": 4
+    },
+    {
+      "name": "Pencahue",
+      "days": 2
+    },
+    {
+      "name": "Rauco",
+      "days": 2
+    },
+    {
+      "name": "Retiro",
+      "days": 3
+    },
+    {
+      "name": "Romeral",
+      "days": 2
+    },
+    {
+      "name": "Río Claro",
+      "days": 3
+    },
+    {
+      "name": "Sagrada Familia",
+      "days": 2
+    },
+    {
+      "name": "San Clemente",
+      "days": 2
+    },
+    {
+      "name": "San Javier",
+      "days": 2
+    },
+    {
+      "name": "San Rafael",
+      "days": 2
+    },
+    {
+      "name": "Talca",
+      "days": 1
+    },
+    {
+      "name": "Teno",
+      "days": 2
+    },
+    {
+      "name": "Vichuquén",
+      "days": 4
+    },
+    {
+      "name": "Villa Alegre",
+      "days": 3
+    },
+    {
+      "name": "Yerbas Buenas",
+      "days": 6
+    }
+  ],
+  "NB": [
+    {
+      "name": "Bulnes",
+      "days": 3
+    },
+    {
+      "name": "Chillán",
+      "days": 1
+    },
+    {
+      "name": "Chillán Viejo",
+      "days": 1
+    },
+    {
+      "name": "Cobquecura",
+      "days": 6
+    },
+    {
+      "name": "Coelemu",
+      "days": 3
+    },
+    {
+      "name": "Coihueco",
+      "days": 2
+    },
+    {
+      "name": "El Carmen",
+      "days": 3
+    },
+    {
+      "name": "Ninhue",
+      "days": 6
+    },
+    {
+      "name": "Pemuco",
+      "days": 3
+    },
+    {
+      "name": "Pinto",
+      "days": 2
+    },
+    {
+      "name": "Portezuelo",
+      "days": 6
+    },
+    {
+      "name": "Quillón",
+      "days": 3
+    },
+    {
+      "name": "Quirihue",
+      "days": 3
+    },
+    {
+      "name": "Ránquil",
+      "days": 4
+    },
+    {
+      "name": "San Carlos",
+      "days": 2
+    },
+    {
+      "name": "San Fabián",
+      "days": 7
+    },
+    {
+      "name": "San Ignacio",
+      "days": 2
+    },
+    {
+      "name": "San Nicolás",
+      "days": 4
+    },
+    {
+      "name": "Treguaco",
+      "days": 4
+    },
+    {
+      "name": "Yungay",
+      "days": 3
+    },
+    {
+      "name": "Ñiquén",
+      "days": 7
+    }
+  ],
+  "TA": [
+    {
+      "name": "Alto Hospicio",
+      "days": 2
+    },
+    {
+      "name": "Camiña",
+      "days": 8
+    },
+    {
+      "name": "Colchane",
+      "days": 8
+    },
+    {
+      "name": "Huara",
+      "days": 7
+    },
+    {
+      "name": "Iquique",
+      "days": 2
+    },
+    {
+      "name": "Pica",
+      "days": 6
+    },
+    {
+      "name": "Pozo Almonte",
+      "days": 4
+    }
+  ],
+  "VS": [
+    {
+      "name": "Algarrobo",
+      "days": 3
+    },
+    {
+      "name": "Cabildo",
+      "days": 3
+    },
+    {
+      "name": "Calera",
+      "days": 1
+    },
+    {
+      "name": "Calle Larga",
+      "days": 3
+    },
+    {
+      "name": "Cartagena",
+      "days": 3
+    },
+    {
+      "name": "Casablanca",
+      "days": 3
+    },
+    {
+      "name": "Catemu",
+      "days": 3
+    },
+    {
+      "name": "Concón",
+      "days": 1
+    },
+    {
+      "name": "El Quisco",
+      "days": 3
+    },
+    {
+      "name": "El Tabo",
+      "days": 3
+    },
+    {
+      "name": "Hijuelas",
+      "days": 2
+    },
+    {
+      "name": "Isla de Pascua",
+      "days": 5
+    },
+    {
+      "name": "Juan Fernández",
+      "days": 5
+    },
+    {
+      "name": "La Cruz",
+      "days": 2
+    },
+    {
+      "name": "La Ligua",
+      "days": 1
+    },
+    {
+      "name": "Limache",
+      "days": 1
+    },
+    {
+      "name": "Llaillay",
+      "days": 1
+    },
+    {
+      "name": "Los Andes",
+      "days": 1
+    },
+    {
+      "name": "Nogales",
+      "days": 2
+    },
+    {
+      "name": "Olmué",
+      "days": 2
+    },
+    {
+      "name": "Panquehue",
+      "days": 3
+    },
+    {
+      "name": "Papudo",
+      "days": 3
+    },
+    {
+      "name": "Petorca",
+      "days": 4
+    },
+    {
+      "name": "Puchuncaví",
+      "days": 3
+    },
+    {
+      "name": "Putaendo",
+      "days": 3
+    },
+    {
+      "name": "Quillota",
+      "days": 1
+    },
+    {
+      "name": "Quilpué",
+      "days": 1
+    },
+    {
+      "name": "Quintero",
+      "days": 3
+    },
+    {
+      "name": "Rinconada",
+      "days": 3
+    },
+    {
+      "name": "San Antonio",
+      "days": 1
+    },
+    {
+      "name": "San Esteban",
+      "days": 3
+    },
+    {
+      "name": "San Felipe",
+      "days": 1
+    },
+    {
+      "name": "Santa María",
+      "days": 3
+    },
+    {
+      "name": "Santo Domingo",
+      "days": 3
+    },
+    {
+      "name": "Valparaíso",
+      "days": 1
+    },
+    {
+      "name": "Villa Alemana",
+      "days": 1
+    },
+    {
+      "name": "Viña del Mar",
+      "days": 1
+    },
+    {
+      "name": "Zapallar",
+      "days": 3
+    }
+  ],
+  "RM": [
+    {
+      "name": "Cerrillos",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Cerro Navia",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Conchalí",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "El Bosque",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Estación Central",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Huechuraba",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Independencia",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "La Cisterna",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "La Florida",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "La Granja",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "La Pintana",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "La Reina",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Las Condes",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Lo Barnechea",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Lo Espejo",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Lo Prado",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Macul",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Maipú",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Pedro Aguirre Cerda",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Peñalolén",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Providencia",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Pudahuel",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Puente Alto",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Quilicura",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Quinta Normal",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Recoleta",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Renca",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "San Bernardo",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "San Joaquín",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "San Miguel",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "San Ramón",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Santiago",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Vitacura",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Ñuñoa",
+      "days": 1,
+      "periphery": false
+    },
+    {
+      "name": "Alhué",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Buin",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Calera de Tango",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Colina",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Curacaví",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "El Monte",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Isla de Maipo",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Lampa",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "María Pinto",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Melipilla",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Padre Hurtado",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Paine",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Peñaflor",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Pirque",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "San José de Maipo",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "San Pedro",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Talagante",
+      "days": 1,
+      "periphery": true
+    },
+    {
+      "name": "Tiltil",
+      "days": 1,
+      "periphery": true
+    }
+  ]
+}

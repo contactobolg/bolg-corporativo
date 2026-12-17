@@ -21,7 +21,7 @@ type Props = {
 };
 
 const ACCEPTED_TYPES = ["image/png", "image/svg+xml", "image/jpeg"] as const;
-const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_SIZE_BYTES = 1 * 1024 * 1024; // 1 MB
 
 type ValidationError =
   | { kind: "type"; received: string }
@@ -167,7 +167,7 @@ export function LogoUploader({ logo, onChange }: Props) {
           Sube tu logo
         </span>
         <p className="max-w-xs font-bolg-body text-xs normal-case tracking-normal text-bolg-text/65">
-          Arrastra el archivo aquí o haz click para buscar. PNG, SVG o JPG. Recomendamos SVG o mín. 1000px de ancho.
+          Arrastra el archivo aquí o haz click para buscar. PNG, SVG o JPG (máx. 1 MB). Recomendamos SVG o mín. 1000px de ancho.
         </p>
         <input
           ref={inputRef}
@@ -186,7 +186,7 @@ export function LogoUploader({ logo, onChange }: Props) {
           {error.kind === "type"
             ? `Formato no compatible (${error.received}). Acepta PNG, SVG o JPG.`
             : error.kind === "size"
-              ? `Archivo muy pesado (${Math.round(error.received / 1024 / 1024)} MB). Máximo 10 MB.`
+              ? `Archivo muy pesado (${Math.round(error.received / 1024 / 1024)} MB). Máximo 1 MB.`
               : null}
         </p>
       )}

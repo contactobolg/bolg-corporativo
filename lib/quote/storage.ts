@@ -22,6 +22,8 @@ const STORAGE_KEY = "bolg-quote-v1";
  * persistir lo mínimo necesario para reconstruir la PDP de cada línea
  * y mostrar el resumen del cotizador sin volver a consultar Shopify.
  */
+export type Design = {x:number;y:number;width:number;height:number;rotation:number;widthCm:number|null;heightCm:number|null;imageUrl:string};
+export type Delivery = {region:string;commune:string;minimumDeliveryDate:string;flexible:boolean};
 export type CartLine = {
   id: string; // UUID local
   addedAt: string; // ISO
@@ -37,6 +39,9 @@ export type CartLine = {
   techniqueLabel: string;
   areaId: string;
   areaLabel: string;
+  delivery?: Delivery;
+  designMode?: "none"|"assistance"|"custom";
+  design?: Design|null;
   requiredDate: string; // ISO yyyy-mm-dd
   occasion: string | null;
   /** Snapshot del cálculo al momento de agregar. */
@@ -82,9 +87,11 @@ function read(): CartLine[] {
 function write(lines: CartLine[]): void {
   if (!isBrowser()) return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    const json=JSON.stringify(lines);
+    if(new Blob([json]).size>3_500_000)throw new Error("Adjuntos demasiado grandes");
+    window.localStorage.setItem(STORAGE_KEY, json);
   } catch {
-    // Silencioso. Si el storage está lleno o bloqueado, seguimos.
+    throw new Error("No pudimos guardar la cotización. Reduce el tamaño de los adjuntos o elimina líneas.");
   }
 }
 

@@ -18,7 +18,8 @@ export const SHOPIFY_ENV = {
   apiVersion: process.env.SHOPIFY_API_VERSION ?? "2026-04",
 } as const;
 
-export const USE_MOCK_PRODUCTS = process.env.USE_MOCK_PRODUCTS === "true";
+import { PREVIEW_ONLY } from "@/lib/preview-mode";
+export const USE_MOCK_PRODUCTS = process.env.USE_MOCK_PRODUCTS === "true" || (PREVIEW_ONLY && (!SHOPIFY_ENV.storeDomain || !SHOPIFY_ENV.storefrontToken || !SHOPIFY_ENV.adminClientId || !SHOPIFY_ENV.adminClientSecret));
 
 export function assertStorefrontEnv(): void {
   if (USE_MOCK_PRODUCTS) return;

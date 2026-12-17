@@ -5,14 +5,14 @@ import { useMemo, useRef, useState } from "react";
 import type { CorporateProduct } from "@/lib/shopify/types";
 import { NO_PERSONALIZATION_TECHNIQUE_ID } from "@/lib/shopify/types";
 import { calculateLinePricing } from "@/lib/quote/pricing";
-import { analyzeStock } from "@/lib/quote/stock-analysis";
+import { deliveryEstimate, validDate, regions, destinations, formatCivil, type DeliveryPolicy } from "@/lib/delivery/calendar";
 import { VariantSelector } from "./VariantSelector";
 import { PrintAreaSelector } from "./PrintAreaSelector";
 import { PrintTechniqueSelector } from "./PrintTechniqueSelector";
 import { QuantityStepper } from "./QuantityStepper";
 import { DateSelector, OccasionSelector } from "./TimelineSelector";
 import { PricingPanel } from "./PricingPanel";
-import { StockAnalysis } from "./StockAnalysis";
+
 import { LogoUploader, type LogoState } from "./LogoUploader";
 import { LivePreview, type LivePreviewHandle } from "./LivePreview";
 import { AddToQuoteButton } from "./AddToQuoteButton";
@@ -20,15 +20,10 @@ import { AddToQuoteButton } from "./AddToQuoteButton";
 type Props = {
   product: CorporateProduct;
   inventoryByVariantId: Record<string, number>;
+  deliveryPolicy: DeliveryPolicy;
 };
 
-function defaultRequiredDateIso(): string {
-  const d = new Date();
-  d.setDate(d.getDate() + 60);
-  return d.toISOString().slice(0, 10);
-}
-
-export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
+export function ProductConfigurator({ product, inventoryByVariantId, deliveryPolicy }: Props) {
   const firstVariant = product.variants[0];
   const firstArea = product.printAreas[0];
   const firstTechnique = product.printTechniques[0];
@@ -37,7 +32,11 @@ export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
   const [areaId, setAreaId] = useState<string>(firstArea?.id ?? "");
   const [techniqueId, setTechniqueId] = useState<string>(firstTechnique?.id ?? "");
   const [quantity, setQuantity] = useState<number>(product.minQty);
-  const [requiredDate, setRequiredDate] = useState<string>(defaultRequiredDateIso());
+  const [requiredDate, setRequiredDate] = useState<string>("");
+  const [region,setRegion]=useState("");
+  const [commune,setCommune]=useState("");
+  const [flexible,setFlexible]=useState(false);
+  const [assistance,setAssistance]=useState(false);
   const [occasion, setOccasion] = useState<string | null>(null);
   const [logo, setLogo] = useState<LogoState>(null);
 
@@ -82,28 +81,8 @@ export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
     }
   }, [product, quantity, activeTechnique, selectedVariant]);
 
-  const stockAnalysis = useMemo(() => {
-    if (!activeTechnique) return null;
-    const inventoryAvailable = inventoryByVariantId[variantId] ?? 0;
-    try {
-      return analyzeStock({
-        inventoryAvailable,
-        requiredQuantity: quantity,
-        requiredDate: new Date(requiredDate),
-        leadTimeDaysReorder: product.leadTimeDaysReorder,
-        personalizationDays: activeTechnique.extraLeadDays,
-      });
-    } catch {
-      return null;
-    }
-  }, [
-    activeTechnique,
-    inventoryByVariantId,
-    variantId,
-    quantity,
-    requiredDate,
-    product.leadTimeDaysReorder,
-  ]);
+  const estimate = activeTechnique ? deliveryEstimate({region,commune,quantity,stock:inventoryByVariantId[variantId]??0,reorderDays:product.leadTimeDaysReorder,techniqueDays:activeTechnique.extraLeadDays,techniqueId:activeTechnique.id,policy:deliveryPolicy}) : null;
+  const dateValid = !!estimate && (flexible || (requiredDate >= estimate.earliest && validDate(requiredDate)));
 
   // Imagen principal antes de subir un logo.
   const previewImage = useMemo(() => {
@@ -166,7 +145,7 @@ export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
         {/* Paso 1: sube tu logo. Escondido cuando la técnica
             es "Sin personalización". */}
         {!isNoPersonalization && (
-          <LogoUploader logo={logo} onChange={setLogo} />
+          <div className="space-y-3"><LogoUploader logo={logo} onChange={setLogo} /><label className="flex gap-2 text-sm"><input type="checkbox" checked={assistance} onChange={e=>setAssistance(e.target.checked)}/> Prefiero que BØLG me asesore con el tamaño y posición del logo</label></div>
         )}
 
         {product.variants.length > 0 && (
@@ -198,7 +177,7 @@ export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
           />
         )}
 
-        <DateSelector value={requiredDate} onChange={setRequiredDate} />
+
 
         <QuantityStepper
           value={quantity}
@@ -216,12 +195,15 @@ export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
           />
         )}
 
-        {stockAnalysis && (
-          <StockAnalysis
-            analysis={stockAnalysis}
-            requiredDate={new Date(requiredDate)}
-          />
-        )}
+        <div className="space-y-3">
+          <p className="text-xs uppercase tracking-[0.2em] text-bolg-text/60">Destino del despacho</p>
+          <select aria-label="Región" className="block w-full border rounded-bolg-input p-3" value={region} onChange={e=>{setRegion(e.target.value);setCommune("");}}><option value="">Selecciona región</option>{Object.entries(regions).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>
+          <select aria-label="Comuna" className="block w-full border rounded-bolg-input p-3" value={commune} disabled={!region} onChange={e=>setCommune(e.target.value)}><option value="">Selecciona comuna</option>{(destinations[region]??[]).slice().sort((a,b)=>a.name.localeCompare(b.name,"es")).map(c=><option key={c.name}>{c.name}</option>)}</select>
+          {estimate && <><p className="text-sm">Primera entrega estimada: <strong>{formatCivil(estimate.earliest)}</strong></p><p className="text-xs">Plazo sujeto a confirmación del pedido, diseño y disponibilidad.</p>
+          <label className="flex gap-2 text-sm"><input type="checkbox" checked={flexible} onChange={e=>setFlexible(e.target.checked)}/> No tengo una fecha fija; quiero la más cercana</label>
+          {!flexible && <DateSelector value={requiredDate} onChange={setRequiredDate} min={estimate.earliest}/>}
+          {!flexible && requiredDate && !dateValid && <p role="alert" className="text-sm text-bolg-error">Elige una fecha desde {formatCivil(estimate.earliest)}.</p>}</>}
+        </div>
 
         {/* Contexto al final: no afecta pricing ni stock. */}
         <OccasionSelector value={occasion} onChange={setOccasion} />
@@ -232,7 +214,11 @@ export function ProductConfigurator({ product, inventoryByVariantId }: Props) {
           technique={activeTechnique}
           area={selectedArea}
           quantity={quantity}
-          requiredDate={requiredDate}
+          requiredDate={flexible ? "" : requiredDate}
+          delivery={{region,commune,minimumDeliveryDate:estimate?.earliest??"",flexible}}
+          valid={dateValid && (isNoPersonalization || assistance || !!logo)}
+          designMode={isNoPersonalization ? "none" : assistance ? "assistance" : "custom"}
+          getDesign={()=>previewRef.current?.getDesign()??null}
           occasion={occasion}
           pricing={pricing}
           logo={isNoPersonalization ? null : logo}

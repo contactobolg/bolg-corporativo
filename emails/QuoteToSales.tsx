@@ -1,3 +1,4 @@
+import {formatCivil,regions} from "@/lib/delivery/calendar";
 /* eslint-disable @next/next/no-head-element -- HTML email, no es una página Next */
 import type { CartLine } from "@/lib/quote/storage";
 import { formatCLP, IVA_RATE } from "@/lib/utils/money";
@@ -54,7 +55,7 @@ export function QuoteToSales({
 
   // Fecha objetivo más cercana de las líneas (lo más urgente del lote).
   const earliestDate = lines
-    .map((l) => l.requiredDate)
+    .map((l) => l.requiredDate).filter(Boolean)
     .sort()[0];
 
   return (
@@ -227,8 +228,8 @@ export function QuoteToSales({
                             )}
                             {earliestDate && (
                               <ContactRow
-                                label="Fecha objetivo + cercana"
-                                value={formatDateLong(new Date(earliestDate))}
+                                label="Fecha requerida más cercana"
+                                value={formatCivil(earliestDate)}
                                 highlight
                               />
                             )}
@@ -360,8 +361,8 @@ export function QuoteToSales({
                                       lineHeight: 1.4,
                                     }}
                                   >
-                                    Fecha objetivo:{" "}
-                                    {formatDateLong(new Date(line.requiredDate))}
+                                    Fecha requerida:{" "}
+                                    {formatCivil(line.requiredDate)}<br/>Primera entrega estimada: {formatCivil(line.delivery?.minimumDeliveryDate??"")}<br/>Destino: {line.delivery?.commune}, {regions[line.delivery?.region??""]}<br/>Diseño: {line.designMode==="assistance"?"Solicita asesoría":line.designMode==="custom"?"Definido por cliente":"Sin personalización"}{line.design && <> · {line.design.widthCm?.toFixed(1)} × {line.design.heightCm?.toFixed(1)} cm (estimado) · rotación {line.design.rotation.toFixed(1)}°</>}
                                   </p>
                                 </td>
                                 <td
@@ -568,19 +569,12 @@ function ContactRow({
   );
 }
 
-function formatDateLong(date: Date): string {
-  return new Intl.DateTimeFormat("es-CL", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
-}
-
 function formatDateTime(date: Date): string {
   return new Intl.DateTimeFormat("es-CL", {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "America/Santiago",
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);

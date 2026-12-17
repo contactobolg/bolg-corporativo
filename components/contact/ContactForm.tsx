@@ -109,14 +109,13 @@ export function ContactForm() {
           className="sm:col-span-2 border border-bolg-text bg-bolg-image-bg-light px-5 py-4"
         >
           <p className="text-xs uppercase tracking-[0.22em] text-bolg-text">
-            Mensaje enviado
+            {state.dryRun ? "Mensaje de prueba validado" : "Mensaje enviado"}
           </p>
           <p className="mt-2 font-bolg-body text-sm normal-case tracking-normal text-bolg-text/80">
-            Recibimos tu mensaje. Te respondemos el mismo día hábil al email
-            que dejaste.
+            {state.dryRun ? "No se envió ningún correo." : "Recibimos tu mensaje. Te respondemos el mismo día hábil al email que dejaste."}
             {state.dryRun && (
               <span className="mt-2 block text-[11px] uppercase tracking-[0.18em] text-bolg-text/50">
-                · Modo prueba: email no enviado (falta RESEND_API_KEY)
+                · Modo prueba: email no enviado
               </span>
             )}
           </p>

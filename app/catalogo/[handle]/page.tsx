@@ -1,3 +1,4 @@
+import { getPolicy } from "@/lib/delivery/settings";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -95,6 +96,7 @@ export default async function PDPPage({ params }: Props) {
         <ProductConfigurator
           product={product}
           inventoryByVariantId={inventoryByVariantId}
+          deliveryPolicy={await getPolicy()}
         />
       </div>
 

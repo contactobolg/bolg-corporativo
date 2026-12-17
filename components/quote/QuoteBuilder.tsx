@@ -1,10 +1,11 @@
 "use client";
 
+import {formatCivil,regions} from "@/lib/delivery/calendar";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/lib/quote/use-cart";
-import { removeLine, clearCart, updateLine, type CartLine } from "@/lib/quote/storage";
+import { removeLine, clearCart, type CartLine } from "@/lib/quote/storage";
 import { formatCLP, IVA_RATE } from "@/lib/utils/money";
 import { NO_PERSONALIZATION_TECHNIQUE_ID } from "@/lib/shopify/types";
 import { QuoteSubmitDrawer } from "./QuoteSubmitDrawer";
@@ -136,7 +137,8 @@ function LineRow({ line }: { line: CartLine }) {
               <Detail label="Zona" value={line.areaLabel} />
             </>
           )}
-          <Detail label="Fecha objetivo" value={formatDateShort(line.requiredDate)} />
+          <Detail label="Fecha objetivo" value={formatCivil(line.requiredDate)} />
+          {line.delivery && <><Detail label="Primera entrega estimada" value={formatCivil(line.delivery.minimumDeliveryDate)}/><Detail label="Destino" value={line.delivery.commune+", "+regions[line.delivery.region]}/></>}
           {line.occasion && <Detail label="Contexto" value={line.occasion} />}
         </dl>
       </div>
@@ -164,40 +166,7 @@ function LineRow({ line }: { line: CartLine }) {
   );
 }
 
-function QuantityInline({ line }: { line: CartLine }) {
-  // ±1 por click (igual que el stepper de la PDP). Nota: no re-calculamos
-  // pricing del lado del browser para no duplicar el engine. Si el cliente
-  // ajusta mucho, vuelve a la PDP. En Fase 5 (server-side) recalculamos.
-  const dec = () => {
-    updateLine(line.id, { quantity: Math.max(1, line.quantity - 1) });
-  };
-  const inc = () => {
-    updateLine(line.id, { quantity: line.quantity + 1 });
-  };
-  return (
-    <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-bolg-text">
-      <button
-        type="button"
-        onClick={dec}
-        aria-label="Restar 1"
-        className="flex h-8 w-8 items-center justify-center rounded-bolg-button border border-bolg-border hover:border-bolg-text"
-      >
-        −
-      </button>
-      <span className="min-w-[3rem] text-center font-bolg-heading text-base font-light">
-        {line.quantity}
-      </span>
-      <button
-        type="button"
-        onClick={inc}
-        aria-label="Sumar 1"
-        className="flex h-8 w-8 items-center justify-center rounded-bolg-button border border-bolg-border hover:border-bolg-text"
-      >
-        +
-      </button>
-    </div>
-  );
-}
+function QuantityInline({line}:{line:CartLine}){return <span className="text-sm">{line.quantity} unidades</span>}
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
@@ -239,15 +208,3 @@ function Row({
   );
 }
 
-function formatDateShort(iso: string): string {
-  try {
-    const d = new Date(iso);
-    return new Intl.DateTimeFormat("es-CL", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(d);
-  } catch {
-    return iso;
-  }
-}

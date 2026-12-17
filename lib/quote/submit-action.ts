@@ -1,5 +1,12 @@
 "use server";
 
+import { PREVIEW_ONLY } from "@/lib/preview-mode";
+import { render } from "@react-email/render";
+import {getPolicy} from "@/lib/delivery/settings";
+import {deliveryEstimate,validDate,chileToday} from "@/lib/delivery/calendar";
+import {getCorporateProductByHandle} from "@/lib/shopify/storefront";
+import {getInventoryLevel} from "@/lib/shopify/admin";
+import { NO_PERSONALIZATION_TECHNIQUE_ID } from "@/lib/shopify/types";
 import { z } from "zod";
 import { Resend } from "resend";
 import { renderQuotePDFBuffer } from "./pdf";
@@ -42,6 +49,9 @@ const CartLineSchema = z.object({
   areaId: z.string(),
   areaLabel: z.string(),
   requiredDate: z.string(),
+  delivery:z.object({region:z.string(),commune:z.string(),minimumDeliveryDate:z.string(),flexible:z.boolean()}),
+  designMode:z.enum(["none","assistance","custom"]),
+  design:z.object({x:z.number(),y:z.number(),width:z.number().positive(),height:z.number().positive(),rotation:z.number(),widthCm:z.number().nullable(),heightCm:z.number().nullable(),imageUrl:z.string()}).nullable(),
   occasion: z.string().nullable(),
   pricing: z.object({
     unitPriceNet: z.number(),
@@ -112,13 +122,11 @@ export type SubmitResult =
 // --- Quote number -----------------------------------------------------------
 
 function generateQuoteNumber(now: Date = new Date()): string {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
+  const civil=chileToday(now).replaceAll("-","");
   // Sufijo random de 4 chars para evitar colisiones sin storage server-side.
   // En Fase 5 (Vercel KV) reemplazamos por contador incremental atómico.
   const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `Q-${y}${m}${d}-${suffix}`;
+  return `Q-${civil}-${suffix}`;
 }
 
 // --- Resend setup -----------------------------------------------------------
@@ -145,6 +153,7 @@ export async function submitQuoteAction(
   let raw: Record<string, unknown>;
   try {
     const linesJson = formData.get("linesJson");
+    if(typeof linesJson==="string" && Buffer.byteLength(linesJson)>3_500_000)return {ok:false,errors:{},formError:"Los adjuntos son demasiado grandes. Reduce el tamaño de los logos o divide la cotización."};
     if (typeof linesJson !== "string") {
       return {
         ok: false,
@@ -181,10 +190,25 @@ export async function submitQuoteAction(
         errors[key] = issue.message;
       }
     }
-    return { ok: false, errors };
+    return { ok: false, errors, formError: errors.lines ? "Vuelve a configurar los productos con los datos de despacho y diseño." : undefined };
   }
 
   const data = parsed.data;
+  try {
+    const policy=await getPolicy();
+    for(const line of data.lines){
+      const product=await getCorporateProductByHandle(line.productHandle);
+      const technique=product?.printTechniques.find(t=>t.id===line.techniqueId);
+      if(!product||!technique||!product.variants.some(v=>v.id===line.variantId)||line.quantity<product.minQty)throw new Error("Producto o técnica no disponible.");
+      if(technique.id!==NO_PERSONALIZATION_TECHNIQUE_ID && (line.designMode==="none" || (line.designMode==="custom" && (!line.design||!line.logoDataUrl||!line.mockupDataUrl?.startsWith("data:image/png;base64,")))))throw new Error("Falta información del mockup. Configura el producto nuevamente.");
+      const stock=await getInventoryLevel(line.variantId);
+      const totalQuantity=data.lines.filter(l=>l.variantId===line.variantId).reduce((sum,l)=>sum+l.quantity,0);
+      const estimate=deliveryEstimate({region:line.delivery.region,commune:line.delivery.commune,quantity:totalQuantity,stock:stock.availableForCorporate,reorderDays:product.leadTimeDaysReorder,techniqueDays:technique.extraLeadDays,techniqueId:technique.id,policy});
+      if(!estimate||(!line.delivery.flexible && (!validDate(line.requiredDate)||line.requiredDate<estimate.earliest)))throw new Error("El destino o la fecha ya no están disponibles. Vuelve a configurar el producto.");
+      line.delivery.minimumDeliveryDate=estimate.earliest;
+      if(line.delivery.flexible)line.requiredDate="";
+    }
+  }catch(err){return {ok:false,errors:{},formError:err instanceof Error?err.message:"No pudimos validar los plazos."}}
   const createdAt = new Date();
   const quoteNumber = generateQuoteNumber(createdAt);
 
@@ -217,24 +241,24 @@ export async function submitQuoteAction(
   // 4. Enviar emails (o dry-run si no hay credenciales).
   const pdfFilename = `Cotizacion-${quoteNumber}-BOLG.pdf`;
 
-  if (!RESEND_API_KEY) {
-    // Dry-run: log y devuelve éxito para que el dev pueda iterar sin Resend.
-    console.warn(
-      "[submitQuoteAction] DRY-RUN — sin RESEND_API_KEY. " +
-        `Cotización ${quoteNumber} de ${data.companyName} (${data.contactEmail}) ` +
-        `· ${data.lines.length} líneas · PDF ${pdfBuffer.byteLength} bytes`,
-    );
-    return { ok: true, quoteNumber, dryRun: true };
-  }
-
-  const resend = new Resend(RESEND_API_KEY);
-
-  // Construimos los attachments de logos + mockups con dedupe.
-  // - Logos: si el cliente subió el mismo archivo para varias líneas, va una
-  //   sola copia (matcheamos por dataUrl exacto).
-  // - Mockups: uno por línea (cada producto se ve distinto con el logo aplicado).
-  // Los mismos adjuntos van al cliente y al equipo BØLG.
+  // Construir y comprobar los adjuntos también en modo de revisión.
   const lineAttachments = buildLineAttachments(data.lines as CartLine[]);
+  if (PREVIEW_ONLY || !RESEND_API_KEY) {
+    try {
+      const customer = { companyName:data.companyName, rut:data.rut, contactName:data.contactName, contactEmail:data.contactEmail, contactPhone:data.contactPhone };
+      const lines = data.lines as CartLine[];
+      await Promise.all([
+        render(QuoteCreated({ quoteNumber,createdAt,validityDays:VALIDITY_DAYS,customer,lines })),
+        render(QuoteToSales({ quoteNumber,createdAt,customer,occasion:data.occasion,notes:data.notes,lines })),
+      ]);
+      console.info("[submitQuoteAction] Preview PDF y plantillas renderizados", {quoteNumber,lines:lines.length,attachments:lineAttachments.length});
+      return { ok: true, quoteNumber, dryRun: true };
+    } catch (err) {
+      console.error("[submitQuoteAction] Preview render error", err);
+      return { ok: false, errors: {}, formError:"No pudimos renderizar las plantillas de correo de prueba." };
+    }
+  }
+  const resend = new Resend(RESEND_API_KEY);
 
   try {
     // Email al cliente con PDF adjunto + mockups + logo.
@@ -341,6 +365,7 @@ function buildLineAttachments(lines: CartLine[]): ResendAttachment[] {
   for (const [idx, line] of lines.entries()) {
     const lineNumber = idx + 1;
 
+    if(line.design){attachments.push({filename:`L${lineNumber}-datos-diseno.json`,content:Buffer.from(JSON.stringify({area:line.areaLabel,mode:line.designMode,canvasPixels:900,...line.design},null,2))});}
     // Mockup: uno por línea (siempre distinto por la composición con el
     // producto específico). Si captureMockup devolvió null, no agregamos.
     if (line.mockupDataUrl) {

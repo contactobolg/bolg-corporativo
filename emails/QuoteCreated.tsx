@@ -1,3 +1,4 @@
+import {formatCivil,regions} from "@/lib/delivery/calendar";
 /* eslint-disable @next/next/no-head-element -- HTML email, no es una página Next */
 import type { CartLine } from "@/lib/quote/storage";
 import { formatCLP, IVA_RATE } from "@/lib/utils/money";
@@ -224,6 +225,7 @@ export function QuoteCreated({
                       </td>
                     </tr>
 
+                    <tr><td style={{padding:"12px 32px",fontSize:13}}><strong>Plazos estimados de entrega</strong>{lines.map(line=><p key={line.id}>{line.productTitle} · {line.delivery?.commune}, {regions[line.delivery?.region??""]}<br/>Primera entrega estimada: {formatCivil(line.delivery?.minimumDeliveryDate??"")}<br/>Fecha requerida: {formatCivil(line.requiredDate)}<br/>Plazos sujetos a confirmación de pedido, diseño y disponibilidad.</p>)}</td></tr>
                     {/* Validez */}
                     <tr>
                       <td style={{ padding: "16px 32px 8px" }}>
@@ -385,6 +387,7 @@ function SummaryRow({
 
 function formatDateLong(date: Date): string {
   return new Intl.DateTimeFormat("es-CL", {
+    timeZone: "America/Santiago",
     day: "numeric",
     month: "long",
     year: "numeric",

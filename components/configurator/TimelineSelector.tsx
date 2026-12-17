@@ -17,8 +17,10 @@ const OCCASIONS = [
 export function DateSelector({
   value,
   onChange,
+  min,
 }: {
   value: string;
+  min?: string;
   onChange: (iso: string) => void;
 }) {
   const dateId = useId();
@@ -35,7 +37,7 @@ export function DateSelector({
       <input
         id={dateId}
         type="date"
-        min={todayIso}
+        min={min ?? todayIso}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="mt-3 block h-12 w-full rounded-bolg-input border border-bolg-border bg-bolg-bg px-4 font-bolg-body text-base normal-case tracking-normal text-bolg-text outline-none focus:border-bolg-text"

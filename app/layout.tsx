@@ -1,3 +1,5 @@
+import {USE_MOCK_PRODUCTS} from "@/lib/shopify/env";
+import {PREVIEW_ONLY} from "@/lib/preview-mode";
 import type { Metadata } from "next";
 import { Mona_Sans, Inter } from "next/font/google";
 import { BrandHeader } from "@/components/brand/BrandHeader";
@@ -23,6 +25,7 @@ const bodyFont = Inter({
 });
 
 export const metadata: Metadata = {
+  ...(PREVIEW_ONLY ? {robots:{index:false,follow:false}} : {}),
   title: {
     default: "BØLG Corporativo — Cotización de productos personalizados",
     template: "%s · BØLG Corporativo",
@@ -74,6 +77,7 @@ export default function RootLayout({
       className={`${monaSans.variable} ${bodyFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-bolg-bg text-bolg-text">
+        {PREVIEW_ONLY && <div role="status" className="bg-bolg-text px-4 py-2 text-center text-xs text-white">VERSIÓN DE PRUEBA · No envía correos ni genera pedidos. Usa datos ficticios de contacto. {USE_MOCK_PRODUCTS ? "Catálogo de demostración." : "Catálogo real en modo lectura."}</div>}
         <BrandHeader />
         <main className="flex-1">{children}</main>
         <BrandFooter />

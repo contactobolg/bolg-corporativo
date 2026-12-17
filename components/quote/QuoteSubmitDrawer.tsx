@@ -343,18 +343,16 @@ function SuccessView({
       </p>
 
       <h2 className="mt-3 font-bolg-heading text-2xl font-light text-bolg-text">
-        Recibimos tu solicitud.
+        {dryRun ? "Cotización de prueba generada." : "Recibimos tu solicitud."}
       </h2>
 
       <p className="mt-4 max-w-sm font-bolg-body text-sm normal-case tracking-normal text-bolg-text/70">
-        Te enviamos el PDF formal por email. Nuestro equipo comercial revisa el
-        requerimiento y se pone en contacto el mismo día hábil con stock real,
-        lead time confirmado y mockup digital del logo.
+        {dryRun ? "El PDF y ambas plantillas de correo se generaron correctamente. No se enviaron emails ni se creó un pedido." : "Te enviamos el PDF formal por email. Nuestro equipo comercial revisa el requerimiento y se pone en contacto con stock real, lead time confirmado y mockup digital del logo."}
       </p>
 
       {dryRun && (
         <p className="mt-4 rounded border border-bolg-border bg-bolg-image-bg-light px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-bolg-text/50">
-          Modo prueba: email no enviado (falta RESEND_API_KEY)
+          Modo prueba: correos no enviados
         </p>
       )}
 

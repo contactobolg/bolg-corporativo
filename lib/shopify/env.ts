@@ -19,7 +19,7 @@ export const SHOPIFY_ENV = {
 } as const;
 
 import { PREVIEW_ONLY } from "@/lib/preview-mode";
-export const USE_MOCK_PRODUCTS = process.env.USE_MOCK_PRODUCTS === "true" || (PREVIEW_ONLY && (!SHOPIFY_ENV.storeDomain || !SHOPIFY_ENV.storefrontToken || !SHOPIFY_ENV.adminClientId || !SHOPIFY_ENV.adminClientSecret));
+export const USE_MOCK_PRODUCTS = PREVIEW_ONLY && (process.env.USE_MOCK_PRODUCTS === "true" || !SHOPIFY_ENV.storeDomain || !SHOPIFY_ENV.storefrontToken || !SHOPIFY_ENV.adminClientId || !SHOPIFY_ENV.adminClientSecret);
 
 export function assertStorefrontEnv(): void {
   if (USE_MOCK_PRODUCTS) return;

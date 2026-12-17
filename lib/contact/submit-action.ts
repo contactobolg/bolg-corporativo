@@ -12,8 +12,7 @@ import { ContactInquiry } from "@/emails/ContactInquiry";
  * mensaje libre del usuario al equipo BØLG. Reply-to apunta al cliente,
  * así un "Responder" desde Gmail va directo a él.
  *
- * Misma estrategia dry-run que submitQuoteAction: sin RESEND_API_KEY,
- * loggea y devuelve éxito en vez de fallar.
+ * Modo de prueba sin envío real; en producción se exige Resend configurado.
  */
 
 const SubmitSchema = z.object({
@@ -72,11 +71,15 @@ export async function submitContactAction(
   const data = parsed.data;
   const submittedAt = new Date();
 
-  if (PREVIEW_ONLY || !RESEND_API_KEY) {
+  if (PREVIEW_ONLY) {
     console.info("[submitContactAction] Preview: mensaje no enviado.");
     return { ok: true, dryRun: true };
   }
 
+  if (!RESEND_API_KEY) {
+    console.error("[submitContactAction] Resend no configurado");
+    return { ok: false, errors: {}, formError: "El envío no está disponible en este momento. Escríbenos directamente a contacto@bolg.cl." };
+  }
   const resend = new Resend(RESEND_API_KEY);
 
   try {

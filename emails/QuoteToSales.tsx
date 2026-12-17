@@ -361,8 +361,7 @@ export function QuoteToSales({
                                       lineHeight: 1.4,
                                     }}
                                   >
-                                    Fecha requerida:{" "}
-                                    {formatCivil(line.requiredDate)}<br/>Primera entrega estimada: {formatCivil(line.delivery?.minimumDeliveryDate??"")}<br/>Destino: {line.delivery?.commune}, {regions[line.delivery?.region??""]}<br/>Diseño: {line.designMode==="assistance"?"Solicita asesoría":line.designMode==="custom"?"Definido por cliente":"Sin personalización"}{line.design && <> · {line.design.widthCm?.toFixed(1)} × {line.design.heightCm?.toFixed(1)} cm (estimado) · rotación {line.design.rotation.toFixed(1)}°</>}
+                                    Primera entrega estimada: {formatCivil(line.delivery?.minimumDeliveryDate??"")}{line.requiredDate && <><br/>Fecha requerida: {formatCivil(line.requiredDate)}</>}<br/>Destino: {line.delivery?.commune}, {regions[line.delivery?.region??""]}<br/>Diseño: {line.designMode==="assistance"?"Solicita asesoría":line.designMode==="custom"?"Definido por cliente":"Sin personalización"}{line.design && <> · {line.design.widthCm?.toFixed(1)} × {line.design.heightCm?.toFixed(1)} cm (estimado) · rotación {line.design.rotation.toFixed(1)}°</>}
                                   </p>
                                 </td>
                                 <td

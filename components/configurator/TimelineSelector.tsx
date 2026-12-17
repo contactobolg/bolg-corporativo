@@ -11,8 +11,7 @@ const OCCASIONS = [
 ] as const;
 
 /**
- * DateSelector — fecha objetivo de entrega. Va arriba en el configurador
- * porque define el escenario de stock (inmediato vs producción origen).
+ * DateSelector — fecha opcional posterior a la próxima entrega estimada.
  */
 export function DateSelector({
   value,
@@ -34,7 +33,7 @@ export function DateSelector({
         htmlFor={dateId}
         className="text-xs uppercase tracking-[0.2em] text-bolg-text/60"
       >
-        ¿Para qué fecha necesitas los productos?
+        ¿Necesitas los productos para una fecha posterior? (opcional)
       </label>
       <input
         id={dateId}
@@ -45,6 +44,10 @@ export function DateSelector({
         onChange={(e) => onChange(e.target.value)}
         className="mt-2 block h-11 w-full rounded-bolg-input border border-bolg-border bg-bolg-bg px-4 font-bolg-body text-base normal-case tracking-normal text-bolg-text outline-none focus:border-neutral-400 focus:ring-1 focus:ring-neutral-300 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400" 
       />
+      <p className="mt-2 text-xs leading-relaxed tracking-normal text-bolg-text/60">
+        Si no seleccionas una fecha, consideraremos la primera entrega estimada.
+      </p>
+      {value && <button type="button" disabled={disabled} onClick={()=>onChange("")} className="mt-2 text-xs underline underline-offset-4 text-bolg-text">Usar primera entrega estimada</button>}
     </div>
   );
 }

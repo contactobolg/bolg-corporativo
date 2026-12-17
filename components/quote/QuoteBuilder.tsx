@@ -140,7 +140,7 @@ function LineRow({ line }: { line: CartLine }) {
               {line.designMode==="custom" && line.design?.widthCm != null && line.design?.heightCm != null && <Detail label="Tamaño estimado" value={line.design.widthCm.toFixed(1)+" × "+line.design.heightCm.toFixed(1)+" cm"}/>}
             </>
           )}
-          <Detail label="Fecha requerida" value={formatCivil(line.requiredDate)} />
+          {line.requiredDate && <Detail label="Fecha requerida" value={formatCivil(line.requiredDate)} />}
           {line.delivery && <><Detail label="Primera entrega estimada" value={formatCivil(line.delivery.minimumDeliveryDate)}/><Detail label="Destino" value={line.delivery.commune+", "+regions[line.delivery.region]}/></>}
           {line.occasion && <Detail label="Contexto" value={line.occasion} />}
         </dl>

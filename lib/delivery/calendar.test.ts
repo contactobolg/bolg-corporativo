@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {chileToday,deliveryEstimate,defaultPolicy,businessDay,validDate,formatCivil,destinations,durationBreakdown,productionDays} from "./calendar";
+import {chileToday,deliveryEstimate,defaultPolicy,businessDay,validDate,formatCivil,destinations,durationBreakdown,productionDays,resolveRequestedDate} from "./calendar";
 describe("Plazos corporativos",()=>{
  const base={region:"RM",commune:"Santiago",quantity:10,stock:20,reorderDays:45,techniqueDays:5,techniqueId:"laser",policy:defaultPolicy,today:"2026-12-17"};
  it("calcula fecha en Santiago sin desfase UTC",()=>expect(chileToday(new Date("2026-12-18T01:00:00Z"))).toBe("2026-12-17"));
@@ -50,4 +50,16 @@ describe("Personalización por volumen y demanda",()=>{
   const p={...defaultPolicy,rmDays:2,extraDays:1};
   expect(deliveryEstimate({...base,techniqueId:"sin_personalizacion",quantity:51,policy:p})?.earliest).toBe("2026-12-29");
  });
+});
+
+
+describe("Fecha de entrega opcional",()=>{
+ const earliest="2026-12-29";
+ it("acepta omitir la fecha manual",()=>expect(resolveRequestedDate("",earliest)).toBe(""));
+ it("considera la misma fecha como entrega automática",()=>expect(resolveRequestedDate(earliest,earliest)).toBe(""));
+ it("conserva una fecha posterior",()=>expect(resolveRequestedDate("2027-01-15",earliest)).toBe("2027-01-15"));
+ it("rechaza una fecha anterior a la primera entrega",()=>expect(resolveRequestedDate("2026-12-28",earliest)).toBeNull());
+ it("rechaza una fecha inválida",()=>expect(resolveRequestedDate("2027-02-30",earliest)).toBeNull());
+ it("requiere destino con primera entrega válida",()=>expect(resolveRequestedDate("","")).toBeNull());
+ it("mantiene la entrega automática si el plazo aumenta",()=>expect(resolveRequestedDate("","2027-01-04")).toBe(""));
 });

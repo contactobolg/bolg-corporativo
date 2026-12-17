@@ -4,7 +4,7 @@ import { formatRut } from "@/lib/utils/rut";
 import { PREVIEW_ONLY } from "@/lib/preview-mode";
 import { render } from "@react-email/render";
 import {getPolicy} from "@/lib/delivery/settings";
-import {deliveryEstimate,validDate,chileToday} from "@/lib/delivery/calendar";
+import {deliveryEstimate,resolveRequestedDate,chileToday} from "@/lib/delivery/calendar";
 import {getCorporateProductByHandle} from "@/lib/shopify/storefront";
 import {getInventoryLevel} from "@/lib/shopify/admin";
 import { NO_PERSONALIZATION_TECHNIQUE_ID } from "@/lib/shopify/types";
@@ -211,9 +211,11 @@ export async function submitQuoteAction(
       const totalQuantity=data.lines.filter(l=>l.variantId===line.variantId).reduce((sum,l)=>sum+l.quantity,0);
       const productionQuantity=data.lines.filter(l=>l.techniqueId===line.techniqueId).reduce((sum,l)=>sum+l.quantity,0);
       const estimate=deliveryEstimate({productionQuantity,region:line.delivery.region,commune:line.delivery.commune,quantity:totalQuantity,stock:stock.availableForCorporate,reorderDays:product.leadTimeDaysReorder,techniqueDays:technique.extraLeadDays,techniqueId:technique.id,policy});
-      if(!estimate||(!line.delivery.flexible && (!validDate(line.requiredDate)||line.requiredDate<estimate.earliest)))throw new Error("El destino o la fecha ya no están disponibles. Vuelve a configurar el producto.");
+      const requestedDate = estimate ? resolveRequestedDate(line.delivery.flexible ? "" : line.requiredDate, estimate.earliest) : null;
+      if (!estimate || requestedDate === null) throw new Error("El destino o la fecha ya no están disponibles. Vuelve a configurar el producto.");
       line.delivery.minimumDeliveryDate=estimate.earliest;
-      if(line.delivery.flexible)line.requiredDate="";
+      line.requiredDate=requestedDate;
+      line.delivery.flexible=!requestedDate;
     }
   }catch(err){return {ok:false,errors:{},formError:err instanceof Error?err.message:"No pudimos validar los plazos."}}
   const createdAt = new Date();

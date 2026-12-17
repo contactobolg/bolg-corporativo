@@ -7,7 +7,7 @@ import {canQuoteQuantity, type QuantityInput} from "@/lib/utils/quantity";
 import type { CorporateProduct } from "@/lib/shopify/types";
 import { NO_PERSONALIZATION_TECHNIQUE_ID } from "@/lib/shopify/types";
 import { calculateLinePricing } from "@/lib/quote/pricing";
-import { deliveryEstimate, validDate, regions, destinations, formatCivil, formatCivilWeekday, productionDays, type DeliveryPolicy } from "@/lib/delivery/calendar";
+import { deliveryEstimate, resolveRequestedDate, regions, destinations, formatCivil, formatCivilWeekday, productionDays, type DeliveryPolicy } from "@/lib/delivery/calendar";
 import { VariantSelector } from "./VariantSelector";
 import { PrintAreaSelector } from "./PrintAreaSelector";
 import { PrintTechniqueSelector } from "./PrintTechniqueSelector";
@@ -39,7 +39,6 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
   const [requiredDate, setRequiredDate] = useState<string>("");
   const [region,setRegion]=useState("");
   const [commune,setCommune]=useState("");
-  const [flexible,setFlexible]=useState(false);
   const [assistance,setAssistance]=useState(false);
   const [occasion, setOccasion] = useState<string | null>(null);
   const [logo, setLogo] = useState<LogoState>(null);
@@ -89,7 +88,8 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
   const requiresReorder = quantityValid && quantity > stock;
   const availableAlternatives = requiresReorder ? product.variants.filter(v=>v.id!==variantId && (inventoryByVariantId[v.id]??0)>=quantity) : [];
   const estimate = activeTechnique && quantityValid ? deliveryEstimate({region,commune,quantity,stock,reorderDays:product.leadTimeDaysReorder,techniqueDays:activeTechnique.extraLeadDays,techniqueId:activeTechnique.id,policy:deliveryPolicy}) : null;
-  const dateValid = !!estimate && (flexible || (requiredDate >= estimate.earliest && validDate(requiredDate)));
+  const requestedDate = estimate ? resolveRequestedDate(requiredDate, estimate.earliest) : null;
+  const dateValid = requestedDate !== null;
 
   // Imagen principal antes de subir un logo.
   const previewImage = useMemo(() => {
@@ -235,9 +235,8 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
               <p className="text-[10px] uppercase tracking-[0.16em] text-bolg-text/55">Primera entrega estimada*</p>
               <p className="mt-1 font-bolg-heading text-lg font-medium tracking-normal">{formatCivilWeekday(estimate.earliest)}</p>
             </div>
-            <DateSelector value={flexible?"":requiredDate} onChange={setRequiredDate} min={estimate.earliest} disabled={flexible}/>
-            {!flexible && requiredDate && !dateValid && <p role="alert" className="text-xs text-red-700">La fecha seleccionada ya no está disponible. Elige una fecha desde {formatCivil(estimate.earliest)}.</p>}
-            <label className="flex items-start gap-2 text-sm leading-snug tracking-normal text-bolg-text/80"><input type="checkbox" className="mt-0.5 accent-neutral-800" checked={flexible} onChange={e=>setFlexible(e.target.checked)}/> No tengo una fecha fija, prefiero la entrega más cercana.</label>
+            <DateSelector value={requiredDate} onChange={setRequiredDate} min={estimate.earliest}/>
+            {requiredDate && !dateValid && <p role="alert" className="text-xs text-red-700">La fecha seleccionada ya no está disponible. Elige una fecha desde {formatCivil(estimate.earliest)}.</p>}
             <p className="text-[11px] leading-relaxed tracking-normal text-neutral-500">* Plazo sujeto a confirmación del pedido, diseño y disponibilidad.</p>
           </div>}
         </section>
@@ -251,8 +250,8 @@ export function ProductConfigurator({ product, inventoryByVariantId, deliveryPol
           technique={activeTechnique}
           area={selectedArea}
           quantity={quantity}
-          requiredDate={flexible ? "" : requiredDate}
-          delivery={{region,commune,minimumDeliveryDate:estimate?.earliest??"",flexible}}
+          requiredDate={requestedDate ?? ""}
+          delivery={{region,commune,minimumDeliveryDate:estimate?.earliest??"",flexible:!requestedDate}}
           valid={dateValid && (isNoPersonalization || assistance || !!logo)}
           designMode={isNoPersonalization ? "none" : assistance ? "assistance" : "custom"}
           getDesign={()=>previewRef.current?.getDesign()??null}

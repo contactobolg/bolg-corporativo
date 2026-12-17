@@ -364,9 +364,7 @@ export function QuotePDF({
                         ? "Sin personalización — se entrega en blanco"
                         : `Técnica: ${line.techniqueLabel} · Zona: ${line.areaLabel}`}
                     </Text>
-                    <Text style={styles.productMeta}>
-                      Fecha requerida: {formatCivil(line.requiredDate)}
-                    </Text>
+                    {line.requiredDate && <Text style={styles.productMeta}>Fecha requerida: {formatCivil(line.requiredDate)}</Text>}
                     {line.delivery && <Text style={styles.productMeta}>Primera entrega estimada: {formatCivil(line.delivery.minimumDeliveryDate)} · {line.delivery.commune}, {regions[line.delivery.region]}</Text>}
                     {line.designMode && <Text style={styles.productMeta}>Diseño: {line.designMode==="assistance"?"Solicita asesoría":line.designMode==="custom"?"Definido por cliente":"Sin personalización"}{line.design ? " · "+(line.design.widthCm?.toFixed(1)??"?")+" × "+(line.design.heightCm?.toFixed(1)??"?")+" cm (estimado)" : ""}</Text>}
                   </View>

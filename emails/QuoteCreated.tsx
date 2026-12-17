@@ -225,7 +225,7 @@ export function QuoteCreated({
                       </td>
                     </tr>
 
-                    <tr><td style={{padding:"12px 32px",fontSize:13}}><strong>Plazos estimados de entrega</strong>{lines.map(line=><p key={line.id}>{line.productTitle} · {line.delivery?.commune}, {regions[line.delivery?.region??""]}<br/>Primera entrega estimada: {formatCivil(line.delivery?.minimumDeliveryDate??"")}<br/>Fecha requerida: {formatCivil(line.requiredDate)}<br/>Plazos sujetos a confirmación de pedido, diseño y disponibilidad.</p>)}</td></tr>
+                    <tr><td style={{padding:"12px 32px",fontSize:13}}><strong>Plazos estimados de entrega</strong>{lines.map(line=><p key={line.id}>{line.productTitle} · {line.delivery?.commune}, {regions[line.delivery?.region??""]}<br/>Primera entrega estimada: {formatCivil(line.delivery?.minimumDeliveryDate??"")}{line.requiredDate && <><br/>Fecha requerida: {formatCivil(line.requiredDate)}</>}<br/>Plazos sujetos a confirmación de pedido, diseño y disponibilidad.</p>)}</td></tr>
                     {/* Validez */}
                     <tr>
                       <td style={{ padding: "16px 32px 8px" }}>

@@ -29,6 +29,13 @@ export function chileToday(now=new Date()):string {
  return ["year","month","day"].map(k=>p.find(x=>x.type===k)?.value).join("-");
 }
 export function validDate(s:string){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s}
+// Sin fecha manual (o una igual a la primera posible) se prefiere la entrega más cercana.
+export function resolveRequestedDate(requested:string,earliest:string):string|null {
+ if(!validDate(earliest))return null;
+ if(requested==="")return "";
+ if(!validDate(requested)||requested<earliest)return null;
+ return requested===earliest?"":requested;
+}
 export function addDays(s:string,n:number){const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 export function formatCivil(s:string){return validDate(s)?new Intl.DateTimeFormat("es-CL",{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"}).format(new Date(s)):"Sin fecha fija"}
 export function formatCivilWeekday(s:string){
